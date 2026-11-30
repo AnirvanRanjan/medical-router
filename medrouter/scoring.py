@@ -166,6 +166,8 @@ def score_table(df, scorer, cache: ScoreCache, prompt_fn: Callable, *, limit: in
     """Score every row of `df` (resumable). Returns [{id, model, logprobs, ms}] in row order
     (`ms`: how long the forward pass took when it was computed, cached or not)."""
     rows = df if limit is None else df.head(limit)
+    if hasattr(scorer, "_load"):
+        scorer._load()            # load (and download) the model before any timing starts
     out, done, t_start = [], 0, time.perf_counter()
     for r in rows.itertuples(index=False):
         prompt = prompt_fn(r.question, r.options, r.context)

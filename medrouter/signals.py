@@ -27,6 +27,10 @@ def model_signals(scored: list[dict], table: pd.DataFrame) -> pd.DataFrame:
             "p_chosen": p[order[0]], "margin": p[order[0]] - (p[order[1]] if len(order) > 1 else 0.0),
             "entropy": float(-(pv * np.log(np.clip(pv, 1e-12, 1))).sum() / np.log(len(pv))),
             "probs": p,
+            # share of the model's whole next-token distribution that falls on the option letters:
+            # near 1 = it is answering with a letter; low = it wanted to say something else first
+            # ("The", "**", ...), so the letter probabilities are less meaningful
+            "letter_mass": float(sum(np.exp(v) for v in s["logprobs"].values())),
         })
     df = pd.DataFrame(rows)
     df["correct"] = (df["choice"] == df["id"].map(gold)).astype(int)

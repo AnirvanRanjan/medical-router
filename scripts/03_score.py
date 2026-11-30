@@ -57,8 +57,9 @@ for ds, g in sig.groupby("dataset"):
     share = g["choice"].value_counts(normalize=True).round(2).to_dict()
     key = g["answer"].value_counts(normalize=True).round(2).to_dict()
     n_full = int((full["dataset"] == ds).sum())
-    eta += g["sec"].mean() * n_full
+    sec = g["sec"].median()       # median: the first question of a fresh run also pays for loading
+    eta += sec * n_full
     print(f"  {ds:9s} n={len(g):5d}  accuracy {g['correct'].mean():.1%}  mean p_chosen {g['p_chosen'].mean():.2f}"
-          f"  {g['sec'].mean():.1f} s/question\n            model picks {share}\n            answer key  {key}")
+          f"  letter mass {g['letter_mass'].median():.2f}  {sec:.1f} s/question\n            model picks {share}\n            answer key  {key}")
 if a.limit:
     print(f"projected full run ({len(full)} questions): ~{eta / 3600:.1f} h (resumable)")
