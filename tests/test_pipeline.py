@@ -19,7 +19,7 @@ def test_end_to_end(tmp_path):
         run(str(ROOT / "scripts/03_score.py"), "--model", m, "--table", str(tmp_path / "q.parquet"),
             "--out-dir", str(tmp_path / "scores"), "--cache", str(tmp_path / "c.sqlite"), cwd=tmp_path)
     run(str(ROOT / "scripts/04_analyse.py"), "--table", str(tmp_path / "q.parquet"), "--scores", str(tmp_path / "scores"),
-        "--out", str(tmp_path / "out"), "--M", "5", cwd=tmp_path)
+        "--out", str(tmp_path / "out"), "--M", "5", "--R", "3", cwd=tmp_path)
     rep = (tmp_path / "out/risk_report.md").read_text()
     res = json.loads((tmp_path / "out/results.json").read_text())
     assert "Confident-wrong answers" in rep and "Group-conditional guarantee" in rep

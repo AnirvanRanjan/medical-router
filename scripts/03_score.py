@@ -6,6 +6,14 @@
     python3 scripts/03_score.py --model fake --table data/questions_synth.parquet
     python3 scripts/03_score.py --model qwen3.5-4b --backend hf     # NVIDIA GPU, bf16 (see gpu/README.md)
 
+Robustness variants (scored on the eval questions only, written to <model>_<dtype>_<variant>.parquet):
+    python3 scripts/03_score.py --model qwen3.5-4b --backend hf --variant reversed --eval-only
+      original     the questions as they are
+      reversed     options in reverse order (answer moves from A to D etc.); probabilities are mapped
+                   back to the original letters, so `correct` is read against the original key
+      no_question  options only, no question (MedQA and MedMCQA): above-chance accuracy points to
+                   memorised items or answer artefacts
+
 Resumable: answers are cached in data/cache/scores.sqlite; stop with Ctrl-C and run again.
 Writes data/scores/<model>.parquet.
 """
@@ -30,9 +38,27 @@ ap.add_argument("--out-dir", type=Path, default=Path("data/scores"))
 ap.add_argument("--limit", type=int, default=None, help="score only the first N questions of each split (pilot)")
 ap.add_argument("--backend", choices=("auto", "mlx", "hf"), default="auto",
                 help="mlx = 4-bit on Apple Silicon; hf = bf16 transformers (GPU); auto = mlx on a Mac, else hf")
+ap.add_argument("--variant", choices=("original", "reversed", "no_question"), default=None,
+                help="robustness variant (see above); output gets a _<dtype>_<variant> suffix")
+ap.add_argument("--eval-only", action="store_true", help="score only the cal and test questions")
+ap.add_argument("--dtype", default="bfloat16", help="hf backend: bfloat16 (H100) or float32 (T4)")
+ap.add_argument("--device", default=None, help="hf backend: cuda, cpu, or auto (split over all GPUs)")
 a = ap.parse_args()
 
 df = load_table(a.table)
+if a.eval_only:
+    df = df[df["split"].isin(["cal", "test"])].reset_index(drop=True)
+back = None                                       # question id -> {new letter: original letter}
+if a.variant == "reversed":
+    back, new_opts = {}, []
+    for qid, o in zip(df["id"], df["options"]):
+        letters, texts = list(o), list(o.values())
+        new_opts.append(dict(zip(letters, texts[::-1])))
+        back[qid] = dict(zip(letters, letters[::-1]))
+    df = df.assign(options=new_opts)
+elif a.variant == "no_question":
+    df = df[df["dataset"] != "pubmedqa"].reset_index(drop=True)
+    df = df.assign(question="", context="")
 if a.limit:
     df = df.groupby(["dataset", "split"], group_keys=False).head(a.limit)
 fake = a.model.startswith("fake")
@@ -42,18 +68,28 @@ if fake:
 else:
     import platform
     backend = a.backend if a.backend != "auto" else ("mlx" if platform.system() == "Darwin" and platform.machine() == "arm64" else "hf")
-    scorer = MLXScorer(a.model, a.path) if backend == "mlx" else HFScorer(a.model, a.path)
+    scorer = MLXScorer(a.model, a.path) if backend == "mlx" else HFScorer(a.model, a.path, a.device, a.dtype)
 # one cache file per backend: 4-bit MLX and bf16 transformers answers must never mix
-cache_file = "scores_fake.sqlite" if fake else ("scores.sqlite" if isinstance(scorer, MLXScorer) else "scores_hf.sqlite")
+cache_file = "scores_fake.sqlite" if fake else ("scores.sqlite" if isinstance(scorer, MLXScorer) else
+                                                 "scores_hf.sqlite" if a.dtype == "bfloat16" else f"scores_hf_{a.dtype}.sqlite")
 cache = ScoreCache(a.cache or (Path("data/cache") / cache_file))
 print(f"scoring {len(df)} questions with {a.model}")
 rows = score_table(df, scorer, cache, build_prompt)
+if back is not None:                              # report probabilities under the ORIGINAL letters
+    for r in rows:
+        r["logprobs"] = {back[r["id"]][k]: v for k, v in r["logprobs"].items()}
+if a.variant:
+    df = load_table(a.table).set_index("id").loc[df["id"]].reset_index()   # original options and key
 a.out_dir.mkdir(parents=True, exist_ok=True)
-out = a.out_dir / f"{a.model}{'_pilot' if a.limit else ''}.parquet"
+suffix = "_pilot" if a.limit else ""
+if a.variant:
+    suffix += f"_{a.dtype}_{a.variant}"
+out = a.out_dir / f"{a.model}{suffix}.parquet"
 pd.DataFrame([{**r, "logprobs": json.dumps(r["logprobs"])} for r in rows]).to_parquet(out, index=False)
 out.with_suffix(".json").write_text(json.dumps({"model": a.model, "path": getattr(scorer, "path", None),
                                                 "backend": scorer.backend, "questions": len(rows),
-                                                "table": str(a.table)}, indent=1))
+                                                "table": str(a.table), "variant": a.variant,
+                                                "eval_only": a.eval_only}, indent=1))
 full = load_table(a.table)
 print(f"wrote {out} ({len(rows)} rows, backend {scorer.backend})")
 

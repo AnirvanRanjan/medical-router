@@ -30,8 +30,13 @@ ap.add_argument("--R", type=int, default=50, help="random cal/test re-splits for
 a = ap.parse_args()
 
 table = load_table(a.table)
-models = a.models or sorted(p.stem for p in a.scores.glob("*.parquet")
-                            if (p.stem.endswith(a.suffix) if a.suffix else not p.stem.endswith("_pilot")))
+# only the main runs: <model>.parquet (or <model>_pilot.parquet with --suffix _pilot); robustness
+# variants (<model>_<dtype>_<variant>.parquet) are read by scripts/07_variants.py
+def main_run(stem: str) -> bool:
+    return stem.endswith(a.suffix) and stem.count("_") == 1 if a.suffix else "_" not in stem
+
+
+models = a.models or sorted(p.stem for p in a.scores.glob("*.parquet") if main_run(p.stem))
 sigs = {}
 for m in models:
     f = a.scores / f"{m}{a.suffix}.parquet" if not m.endswith(a.suffix) else a.scores / f"{m}.parquet"

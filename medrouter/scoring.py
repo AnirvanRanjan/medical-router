@@ -95,12 +95,16 @@ class HFScorer:
         self.device = self.device or ("cuda" if torch.cuda.is_available() else "cpu")
         dtype = getattr(torch, self.dtype)
         self._tok = AutoTokenizer.from_pretrained(self.path)
+        # device "auto": split the model over every visible GPU (e.g. Kaggle's 2 x T4 in float32)
+        kw = {"dtype": dtype, **({"device_map": "auto"} if self.device == "auto" else {})}
         try:
-            self._model = AutoModelForCausalLM.from_pretrained(self.path, dtype=dtype)
+            self._model = AutoModelForCausalLM.from_pretrained(self.path, **kw)
         except (ValueError, KeyError):              # multimodal checkpoints (MedGemma = Gemma 3 + vision)
             from transformers import AutoModelForImageTextToText
-            self._model = AutoModelForImageTextToText.from_pretrained(self.path, dtype=dtype)
-        self._model.to(self.device).eval()
+            self._model = AutoModelForImageTextToText.from_pretrained(self.path, **kw)
+        if self.device != "auto":
+            self._model.to(self.device)
+        self._model.eval()
         self.backend = f"transformers-{self.dtype}-{self.device}"
 
     def _format(self, prompt: str) -> str:
@@ -118,7 +122,8 @@ class HFScorer:
         import torch
 
         self._load()
-        ids = torch.tensor([self._encode(self._format(prompt))], device=self.device)
+        dev = self._model.device if self.device == "auto" else self.device
+        ids = torch.tensor([self._encode(self._format(prompt))], device=dev)
         with torch.inference_mode():
             try:
                 out = self._model(input_ids=ids, logits_to_keep=1)

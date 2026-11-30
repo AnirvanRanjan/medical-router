@@ -84,14 +84,25 @@ def certify(scores, wrong, taus, alpha: float = 0.10, delta: float = 0.05, M: in
     """Learn-then-Test on the calibration split: the most permissive tau with a valid guarantee."""
     scores, wrong = np.asarray(scores, float), np.asarray(wrong, float)
     taus = np.sort(np.asarray(taus, float))
-    p = wsr_avg_pvalues(scores, wrong, taus, alpha, delta, M)
-    ok = p <= delta
-    n_ok = int(np.argmin(ok)) if not ok.all() else len(ok)    # fixed sequence: stop at the first failure
+    n_ok = 0                                                   # fixed sequence: stop at the first failure
+    for t in taus:
+        if wsr_avg_pvalue(wrong[scores <= t], alpha, delta, M) > delta:
+            break
+        n_ok += 1
     tau = float(taus[n_ok - 1]) if n_ok > 0 else -np.inf
     kept = scores <= tau
     return Certificate(tau=tau, alpha=alpha, delta=delta, n_cal=len(scores),
                        cal_coverage=float(kept.mean()) if len(kept) else 0.0,
                        cal_risk=float(wrong[kept].mean()) if kept.any() else float("nan"), n_tested=n_ok)
+
+
+def certify_multistart(scores, wrong, grids, alpha: float = 0.10, delta: float = 0.05, M: int = 50) -> Certificate:
+    """Several fixed sequences, each with its own starting threshold, each run at delta / K
+    (Bonferroni over the K sequences); keep the most permissive tau any of them reaches. One unlucky
+    first test then no longer forfeits everything: a more cautious start can still certify."""
+    grids = [np.asarray(g, float) for g in grids]
+    certs = [certify(scores, wrong, g, alpha, delta / len(grids), M) for g in grids]
+    return max(certs, key=lambda c: c.tau)
 
 
 def certify_by_group(scores, wrong, groups, taus, alpha=0.10, delta=0.05, M=50,

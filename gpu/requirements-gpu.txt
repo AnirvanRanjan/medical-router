@@ -5,3 +5,4 @@ numpy>=1.26
 pandas>=2.1
 pyarrow>=14
 huggingface_hub>=0.23
+accelerate>=0.30          # device_map=auto (split one model over several GPUs)

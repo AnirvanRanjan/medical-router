@@ -13,6 +13,9 @@ DATASETS = ("medqa", "medmcqa", "pubmedqa")
 OWN = ("p_chosen", "margin", "entropy")
 SECOND = ("p_chosen_2nd", "margin_2nd", "entropy_2nd", "agree", "p_2nd_on_choice")
 ROUTERS = ("confidence", "learned", "learned+second")
+# a rule anyone could write down: questions where the two models agree come first, by confidence;
+# every disagreement ranks after every agreement. Needs no training.
+BASELINES = ("agree+confidence",)
 
 
 def features(df: pd.DataFrame, second: bool) -> np.ndarray:
@@ -31,10 +34,10 @@ class RiskRouter:
     """Score = P(wrong). `confidence` needs no training; the learned ones fit on the router-train split."""
 
     def __init__(self, kind: str, seed: int = 0):
-        if kind not in ROUTERS:
-            raise ValueError(f"kind must be one of {ROUTERS}")
+        if kind not in ROUTERS + BASELINES:
+            raise ValueError(f"kind must be one of {ROUTERS + BASELINES}")
         self.kind = kind
-        self.model = None if kind == "confidence" else HistGradientBoostingClassifier(
+        self.model = None if kind in ("confidence",) + BASELINES else HistGradientBoostingClassifier(
             max_iter=200, learning_rate=0.05, max_leaf_nodes=15, l2_regularization=1.0, random_state=seed)
 
     def fit(self, df: pd.DataFrame) -> "RiskRouter":
@@ -51,6 +54,8 @@ class RiskRouter:
         return self
 
     def score(self, df: pd.DataFrame) -> np.ndarray:
+        if self.kind == "agree+confidence":
+            return (1.0 - df["p_chosen"].to_numpy(float)) + (1.0 - df["agree"].to_numpy(float))
         if self.model is None:
             return 1.0 - df["p_chosen"].to_numpy(float)
         return self.model.predict_proba(features(df, self.kind == "learned+second"))[:, 1]
