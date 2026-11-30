@@ -70,6 +70,7 @@ python3 scripts/03_score.py --model qwen3.5-4b                # full run, 1–4 
 python3 scripts/03_score.py --model medgemma-4b
 
 python3 scripts/04_analyse.py           # notes/risk_report.md, notes/results.json, notes/figs/
+python3 scripts/05_precision.py         # notes/precision.md: 4-bit pilot vs bf16 GPU on the same 180 questions
 ```
 
 **Faster: an NVIDIA GPU.** `bash gpu/pack.sh` makes one file with the code and the question table;
