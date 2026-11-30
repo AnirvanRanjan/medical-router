@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build the question table: router-train pool + eval pool split into cal / test, tagged.
 
-    python scripts/02_build_table.py                    # -> data/questions.parquet
-    python scripts/02_build_table.py --raw data/raw_synth --out data/questions_synth.parquet
+    python3 scripts/02_build_table.py                    # -> data/questions.parquet
+    python3 scripts/02_build_table.py --raw data/raw_synth --out data/questions_synth.parquet
 """
 import argparse
 import sys

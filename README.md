@@ -55,32 +55,32 @@ multi-statement questions. Data are downloaded by the scripts and never committe
 ## Run it
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+python3 -m venv .venv && source .venv/bin/activate
+pip3 install -r requirements.txt
 
-python scripts/01_download.py          # data/raw/  (MedQA, MedMCQA, PubMedQA)
-python scripts/02_build_table.py       # data/questions.parquet: ~11k questions, splits, tags
+python3 scripts/01_download.py          # data/raw/  (MedQA, MedMCQA, PubMedQA)
+python3 scripts/02_build_table.py       # data/questions.parquet: ~11k questions, splits, tags
 
 # MedGemma is gated: accept the Health AI Developer Foundations terms on
 # https://huggingface.co/mlx-community/medgemma-4b-it-4bit, then `huggingface-cli login`.
 
-python scripts/03_score.py --model qwen3.5-4b --limit 20     # pilot: 20 per dataset/split, check the printout
-python scripts/03_score.py --model medgemma-4b --limit 20
-python scripts/03_score.py --model qwen3.5-4b                # full run, ~1 s per question; resumable
-python scripts/03_score.py --model medgemma-4b
+python3 scripts/03_score.py --model qwen3.5-4b --limit 20     # pilot: 20 per dataset/split, check the printout
+python3 scripts/03_score.py --model medgemma-4b --limit 20
+python3 scripts/03_score.py --model qwen3.5-4b                # full run, 1–4 s per question on an M1 (longest for PubMedQA); resumable
+python3 scripts/03_score.py --model medgemma-4b
 
-python scripts/04_analyse.py           # notes/risk_report.md, notes/results.json, notes/figs/
+python3 scripts/04_analyse.py           # notes/risk_report.md, notes/results.json, notes/figs/
 ```
 
 No Mac? Everything except step 3 runs anywhere, and the whole pipeline can be checked with fake
 models:
 
 ```bash
-python scripts/make_synthetic.py
-python scripts/02_build_table.py --raw data/raw_synth --out data/questions_synth.parquet
-python scripts/03_score.py --model fake  --table data/questions_synth.parquet --out-dir data/scores_synth
-python scripts/03_score.py --model fake2 --table data/questions_synth.parquet --out-dir data/scores_synth
-python scripts/04_analyse.py --table data/questions_synth.parquet --scores data/scores_synth --out notes/synthetic
+python3 scripts/make_synthetic.py
+python3 scripts/02_build_table.py --raw data/raw_synth --out data/questions_synth.parquet
+python3 scripts/03_score.py --model fake  --table data/questions_synth.parquet --out-dir data/scores_synth
+python3 scripts/03_score.py --model fake2 --table data/questions_synth.parquet --out-dir data/scores_synth
+python3 scripts/04_analyse.py --table data/questions_synth.parquet --scores data/scores_synth --out notes/synthetic
 pytest -q
 ```
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write small fake raw files in the real schemas (data/raw_synth/), to test the pipeline anywhere.
 
-    python scripts/make_synthetic.py && python scripts/02_build_table.py --raw data/raw_synth --out data/questions_synth.parquet
+    python3 scripts/make_synthetic.py && python3 scripts/02_build_table.py --raw data/raw_synth --out data/questions_synth.parquet
 """
 import json
 import sys

@@ -73,7 +73,7 @@ class MLXScorer:
             if setter:
                 setter(limit)
         except ImportError as e:
-            raise ImportError("MLX is needed (Apple Silicon): pip install mlx-lm mlx-vlm") from e
+            raise ImportError("MLX is needed (Apple Silicon): pip3 install mlx-lm mlx-vlm") from e
         errors = []
         try:
             from mlx_lm import load

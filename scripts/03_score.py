@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Score every question with one model (option-letter probabilities, one forward pass each).
 
-    python scripts/03_score.py --model qwen3.5-4b                 # all ~11k questions (~2-3 h on an M1)
-    python scripts/03_score.py --model medgemma-4b --limit 50     # pilot
-    python scripts/03_score.py --model fake --table data/questions_synth.parquet
+    python3 scripts/03_score.py --model qwen3.5-4b                 # all ~11k questions (~2-3 h on an M1)
+    python3 scripts/03_score.py --model medgemma-4b --limit 50     # pilot
+    python3 scripts/03_score.py --model fake --table data/questions_synth.parquet
 
 Resumable: answers are cached in data/cache/scores.sqlite; stop with Ctrl-C and run again.
 Writes data/scores/<model>.parquet.

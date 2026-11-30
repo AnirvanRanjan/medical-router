@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download MedQA (US, 4 options), MedMCQA and expert-labelled PubMedQA into data/raw/.
 
-    python scripts/01_download.py
+    python3 scripts/01_download.py
 
 Needs `huggingface_hub` and internet. Nothing downloaded here is committed (data/ is git-ignored).
 Licences: MedQA CC BY 4.0 (GBaker mirror), MedMCQA Apache-2.0, PubMedQA MIT.

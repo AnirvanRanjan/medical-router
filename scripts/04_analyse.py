@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The risk report: certified coverage, where a global guarantee breaks, confident-wrong answers.
 
-    python scripts/04_analyse.py                                   # every model in data/scores/
-    python scripts/04_analyse.py --models qwen3.5-4b medgemma-4b
-    python scripts/04_analyse.py --table data/questions_synth.parquet --models fake fake2 --out notes/synthetic
+    python3 scripts/04_analyse.py                                   # every model in data/scores/
+    python3 scripts/04_analyse.py --models qwen3.5-4b medgemma-4b
+    python3 scripts/04_analyse.py --table data/questions_synth.parquet --models fake fake2 --out notes/synthetic
 
 Writes <out>/risk_report.md, <out>/results.json and <out>/figs/*.png.
 """
