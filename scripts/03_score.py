@@ -44,12 +44,21 @@ rows = score_table(df, scorer, cache, build_prompt)
 a.out_dir.mkdir(parents=True, exist_ok=True)
 out = a.out_dir / f"{a.model}{'_pilot' if a.limit else ''}.parquet"
 pd.DataFrame([{**r, "logprobs": json.dumps(r["logprobs"])} for r in rows]).to_parquet(out, index=False)
+full = load_table(a.table)
 print(f"wrote {out} ({len(rows)} rows, backend {scorer.backend})")
 
 # sanity check: accuracy per dataset and how often each letter is chosen (a model that always says
 # "A" means the prompt or the letter tokens are wrong, not that the model is bad)
 from medrouter.signals import model_signals  # noqa: E402
-sig = model_signals(rows, df).merge(df[["id", "dataset"]], on="id")
+sig = model_signals(rows, df).merge(df[["id", "dataset", "answer"]], on="id")
+sig["sec"] = [(r["ms"] or 0) / 1000 for r in rows]
+eta = 0.0
 for ds, g in sig.groupby("dataset"):
     share = g["choice"].value_counts(normalize=True).round(2).to_dict()
-    print(f"  {ds:9s} n={len(g):5d}  accuracy {g['correct'].mean():.1%}  mean p_chosen {g['p_chosen'].mean():.2f}  choices {share}")
+    key = g["answer"].value_counts(normalize=True).round(2).to_dict()
+    n_full = int((full["dataset"] == ds).sum())
+    eta += g["sec"].mean() * n_full
+    print(f"  {ds:9s} n={len(g):5d}  accuracy {g['correct'].mean():.1%}  mean p_chosen {g['p_chosen'].mean():.2f}"
+          f"  {g['sec'].mean():.1f} s/question\n            model picks {share}\n            answer key  {key}")
+if a.limit:
+    print(f"projected full run ({len(full)} questions): ~{eta / 3600:.1f} h (resumable)")

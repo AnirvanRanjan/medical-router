@@ -43,6 +43,10 @@ class ScoreCache:
         row = self.db.execute("SELECT logprobs FROM scores WHERE key = ?", (self.key(model, prompt),)).fetchone()
         return json.loads(row[0]) if row else None
 
+    def ms(self, model: str, prompt: str) -> float | None:
+        row = self.db.execute("SELECT ms FROM scores WHERE key = ?", (self.key(model, prompt),)).fetchone()
+        return float(row[0]) if row and row[0] is not None else None
+
     def put(self, model: str, prompt: str, logprobs: dict[str, float], ms: float) -> None:
         self.db.execute("INSERT OR REPLACE INTO scores VALUES (?, ?, ?, ?)",
                         (self.key(model, prompt), model, json.dumps(logprobs), ms))
@@ -159,7 +163,8 @@ class FakeScorer:
 
 def score_table(df, scorer, cache: ScoreCache, prompt_fn: Callable, *, limit: int | None = None,
                 progress_every: int = 50, log=print) -> list[dict]:
-    """Score every row of `df` (resumable). Returns [{id, model, logprobs}] in row order."""
+    """Score every row of `df` (resumable). Returns [{id, model, logprobs, ms}] in row order
+    (`ms`: how long the forward pass took when it was computed, cached or not)."""
     rows = df if limit is None else df.head(limit)
     out, done, t_start = [], 0, time.perf_counter()
     for r in rows.itertuples(index=False):
@@ -177,5 +182,5 @@ def score_table(df, scorer, cache: ScoreCache, prompt_fn: Callable, *, limit: in
                 rate = done / (time.perf_counter() - t_start)
                 left = (len(rows) - len(out) - 1) / max(rate, 1e-9)
                 log(f"  {scorer.name}: {len(out) + 1}/{len(rows)}  ({rate:.2f} q/s, ~{left / 60:.0f} min left)")
-        out.append({"id": r.id, "model": scorer.name, "logprobs": lp})
+        out.append({"id": r.id, "model": scorer.name, "logprobs": lp, "ms": cache.ms(scorer.name, prompt)})
     return out
