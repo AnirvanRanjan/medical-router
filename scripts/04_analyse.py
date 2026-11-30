@@ -26,6 +26,7 @@ ap.add_argument("--models", nargs="*", default=None)
 ap.add_argument("--suffix", default="", help="'_pilot' to analyse pilot scores")
 ap.add_argument("--out", type=Path, default=Path("notes"))
 ap.add_argument("--M", type=int, default=50, help="orderings averaged in the seed-free bound")
+ap.add_argument("--R", type=int, default=50, help="random cal/test re-splits for the stability check")
 a = ap.parse_args()
 
 table = load_table(a.table)
@@ -39,7 +40,7 @@ for m in models:
         r["logprobs"] = json.loads(r["logprobs"])
     sigs[m.removesuffix(a.suffix) if a.suffix else m] = model_signals(rows, table)
     print(f"{m}: {len(rows)} scored")
-res = run(table[table["id"].isin(set.intersection(*[set(s["id"]) for s in sigs.values()]))], sigs, a.out, M=a.M)
+res = run(table[table["id"].isin(set.intersection(*[set(s["id"]) for s in sigs.values()]))], sigs, a.out, M=a.M, R=a.R)
 for m, r in res["by_model"].items():
     b = r["best_router"]
     x = r["routers"][b]["0.1"]

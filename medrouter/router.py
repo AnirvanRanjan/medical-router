@@ -7,8 +7,9 @@ from sklearn.base import clone
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
+from medrouter.data import TASKS
+
 DATASETS = ("medqa", "medmcqa", "pubmedqa")
-TASKS = ("diagnosis", "management", "pharmacology", "mechanism", "other")
 OWN = ("p_chosen", "margin", "entropy")
 SECOND = ("p_chosen_2nd", "margin_2nd", "entropy_2nd", "agree", "p_2nd_on_choice")
 ROUTERS = ("confidence", "learned", "learned+second")

@@ -36,10 +36,10 @@ Coverage = share of questions answered locally. Risk = share of those answered w
 | confidence | 20% | keep none | 0.0% | – [–, –] | yes |
 | learned | 5% | keep none | 0.0% | – [–, –] | yes |
 | learned | 10% | keep none | 0.0% | – [–, –] | yes |
-| learned | 20% | 0.148 | 13.3% | 17.2% [13.8%, 21.2%] | yes |
+| learned | 20% | 0.153 | 14.4% | 17.0% [13.7%, 20.8%] | yes |
 | learned+second | 5% | keep none | 0.0% | – [–, –] | yes |
-| learned+second | 10% | 0.102 | 20.7% | 6.4% [4.7%, 8.6%] | yes |
-| learned+second | 20% | 0.313 | 41.3% | 13.9% [12.1%, 15.9%] | yes |
+| learned+second | 10% | 0.117 | 22.9% | 6.9% [5.3%, 9.1%] | yes |
+| learned+second | 20% | 0.321 | 41.5% | 14.0% [12.2%, 16.0%] | yes |
 
 ## 3. Where does one global guarantee break? (`medgemma-4b`, router `learned+second`, α = 10%)
 
@@ -49,36 +49,49 @@ The global τ\* keeps overall risk under α. Read by group, some specialties and
 
 | dataset | n | accuracy | coverage | risk [95% CI] |  |
 |---|---|---|---|---|---|
-| pubmedqa | 300 | 73.3% | 34.3% | 6.8% [3.3%, 13.4%] |  |
-| medmcqa | 2092 | 53.2% | 17.3% | 6.4% [4.3%, 9.4%] |  |
-| medqa | 636 | 54.4% | 25.8% | 6.1% [3.3%, 10.9%] |  |
+| medmcqa | 2092 | 53.2% | 19.6% | 7.1% [5.0%, 10.0%] |  |
+| medqa | 636 | 54.4% | 27.0% | 7.0% [4.0%, 11.8%] |  |
+| pubmedqa | 300 | 73.3% | 37.3% | 6.2% [3.1%, 12.3%] |  |
+
+### By merged group
+
+| domain | n | accuracy | coverage | risk [95% CI] |  |
+|---|---|---|---|---|---|
+| USMLE Step 2&3 | 297 | 57.6% | 29.0% | 11.6% [6.4%, 20.1%] | over α |
+| Medicine & allied | 334 | 58.1% | 19.8% | 9.1% [4.2%, 18.4%] |  |
+| Surgery, O&G & allied | 363 | 50.7% | 18.7% | 8.8% [4.1%, 17.9%] |  |
+| Para-clinical & public health | 449 | 58.6% | 27.8% | 8.0% [4.4%, 14.1%] |  |
+| Dental | 659 | 47.8% | 12.4% | 7.3% [3.4%, 15.1%] |  |
+| PubMedQA | 300 | 73.3% | 37.3% | 6.2% [3.1%, 12.3%] |  |
+| USMLE Step 1 | 339 | 51.6% | 25.4% | 2.3% [0.6%, 8.1%] |  |
+| Basic sciences | 287 | 54.7% | 24.0% | 1.4% [0.3%, 7.8%] |  |
 
 ### By specialty / USMLE step
 
 | group | n | accuracy | coverage | risk [95% CI] |  |
 |---|---|---|---|---|---|
 | Skin | 9 | 55.6% | 44.4% | 75.0% [30.1%, 95.4%] | **over α (significant)** |
-| Ophthalmology | 29 | 44.8% | 6.9% | 50.0% [9.5%, 90.5%] | over α |
-| Pediatrics | 117 | 57.3% | 19.7% | 13.0% [4.5%, 32.1%] | over α |
-| USMLE Step 2&3 | 297 | 57.6% | 26.9% | 10.0% [5.2%, 18.5%] |  |
-| Dental | 659 | 47.8% | 10.0% | 9.1% [4.2%, 18.4%] |  |
-| Pharmacology | 121 | 66.9% | 39.7% | 8.3% [3.3%, 19.6%] |  |
+| Ophthalmology | 29 | 44.8% | 10.3% | 33.3% [6.1%, 79.2%] | over α |
+| Anaesthesia | 17 | 52.9% | 17.6% | 33.3% [6.1%, 79.2%] | over α |
+| USMLE Step 2&3 | 297 | 57.6% | 29.0% | 11.6% [6.4%, 20.1%] | over α |
+| Pharmacology | 121 | 66.9% | 44.6% | 11.1% [5.2%, 22.2%] | over α |
+| Surgery | 185 | 48.6% | 19.5% | 11.1% [4.4%, 25.3%] | over α |
+| Pediatrics | 117 | 57.3% | 21.4% | 8.0% [2.2%, 25.0%] |  |
 | Social & Preventive Medicine | 65 | 52.3% | 20.0% | 7.7% [1.4%, 33.3%] |  |
-| PubMedQA | 300 | 73.3% | 34.3% | 6.8% [3.3%, 13.4%] |  |
-| Surgery | 185 | 48.6% | 17.3% | 6.2% [1.7%, 20.1%] |  |
-| Gynaecology & Obstetrics | 112 | 54.5% | 15.2% | 5.9% [1.0%, 27.0%] |  |
-| Biochemistry | 85 | 52.9% | 32.9% | 3.6% [0.6%, 17.7%] |  |
-| Pathology | 169 | 56.8% | 20.7% | 2.9% [0.5%, 14.5%] |  |
-| USMLE Step 1 | 339 | 51.6% | 24.8% | 2.4% [0.7%, 8.3%] |  |
-| Anaesthesia | 17 | 52.9% | 11.8% | 0.0% [0.0%, 65.8%] |  |
-| Anatomy | 117 | 53.8% | 13.7% | 0.0% [0.0%, 19.4%] |  |
-| Forensic Medicine | 33 | 48.5% | 12.1% | 0.0% [0.0%, 49.0%] |  |
-| ENT | 27 | 48.1% | 14.8% | 0.0% [0.0%, 49.0%] |  |
-| Microbiology | 61 | 59.0% | 21.3% | 0.0% [0.0%, 22.8%] |  |
+| Dental | 659 | 47.8% | 12.4% | 7.3% [3.4%, 15.1%] |  |
+| PubMedQA | 300 | 73.3% | 37.3% | 6.2% [3.1%, 12.3%] |  |
+| Microbiology | 61 | 59.0% | 26.2% | 6.2% [1.1%, 28.3%] |  |
+| Pathology | 169 | 56.8% | 21.9% | 5.4% [1.5%, 17.7%] |  |
+| Gynaecology & Obstetrics | 112 | 54.5% | 18.8% | 4.8% [0.8%, 22.7%] |  |
+| Biochemistry | 85 | 52.9% | 35.3% | 3.3% [0.6%, 16.7%] |  |
+| USMLE Step 1 | 339 | 51.6% | 25.4% | 2.3% [0.6%, 8.1%] |  |
+| Forensic Medicine | 33 | 48.5% | 15.2% | 0.0% [0.0%, 43.4%] |  |
+| ENT | 27 | 48.1% | 18.5% | 0.0% [0.0%, 43.4%] |  |
+| Anatomy | 117 | 53.8% | 16.2% | 0.0% [0.0%, 16.8%] |  |
+| Medicine | 147 | 59.2% | 18.4% | 0.0% [0.0%, 12.5%] |  |
+| Physiology | 85 | 57.6% | 23.5% | 0.0% [0.0%, 16.1%] |  |
 | Orthopaedics | 10 | 70.0% | 30.0% | 0.0% [0.0%, 56.2%] |  |
-| Physiology | 85 | 57.6% | 22.4% | 0.0% [0.0%, 16.8%] |  |
-| Medicine | 147 | 59.2% | 17.7% | 0.0% [0.0%, 12.9%] |  |
-| Radiology | 35 | 60.0% | 14.3% | 0.0% [0.0%, 43.4%] |  |
+| Radiology | 35 | 60.0% | 17.1% | 0.0% [0.0%, 39.0%] |  |
 | Psychiatry | 8 | 50.0% | 12.5% | 0.0% [0.0%, 79.3%] |  |
 | Unknown | 1 | 100.0% | 0.0% | – [–, –] |  |
 
@@ -86,57 +99,70 @@ The global τ\* keeps overall risk under α. Read by group, some specialties and
 
 | task | n | accuracy | coverage | risk [95% CI] |  |
 |---|---|---|---|---|---|
-| management | 189 | 64.0% | 27.5% | 9.6% [4.2%, 20.6%] |  |
-| pharmacology | 100 | 60.0% | 26.0% | 7.7% [2.1%, 24.1%] |  |
-| other | 2379 | 54.6% | 18.7% | 6.3% [4.4%, 9.0%] |  |
-| diagnosis | 150 | 63.3% | 36.7% | 5.5% [1.9%, 14.9%] |  |
-| mechanism | 210 | 49.5% | 24.3% | 3.9% [1.1%, 13.2%] |  |
+| statistics | 50 | 58.0% | 30.0% | 13.3% [3.7%, 37.9%] | over α |
+| management | 239 | 63.2% | 29.3% | 12.9% [6.9%, 22.7%] | over α |
+| anatomy & localisation | 148 | 52.0% | 18.2% | 11.1% [3.9%, 28.1%] | over α |
+| diagnosis | 260 | 63.5% | 34.6% | 7.8% [3.8%, 15.2%] |  |
+| pharmacology | 136 | 64.0% | 32.4% | 6.8% [2.3%, 18.2%] |  |
+| research | 300 | 73.3% | 37.3% | 6.2% [3.1%, 12.3%] |  |
+| recall | 1468 | 49.7% | 17.0% | 5.6% [3.4%, 9.2%] |  |
+| mechanism | 239 | 49.4% | 23.4% | 3.6% [1.0%, 12.1%] |  |
+| risk & complications | 188 | 54.3% | 16.5% | 3.2% [0.6%, 16.2%] |  |
 
-*negated:* False → coverage 22.1%, risk 6.4% [4.7%, 8.6%]; True → coverage 6.8%, risk 5.3% [0.9%, 24.6%]
+*negated:* False → coverage 24.3%, risk 7.0% [5.3%, 9.2%]; True → coverage 9.0%, risk 4.0% [0.7%, 19.5%]
 
-*numeric:* True → coverage 25.4%, risk 6.4% [3.0%, 13.2%]; False → coverage 20.1%, risk 6.4% [4.6%, 8.8%]
+*numeric:* True → coverage 26.2%, risk 7.2% [3.5%, 14.2%]; False → coverage 22.5%, risk 6.9% [5.1%, 9.2%]
 
-*multi:* False → coverage 22.7%, risk 6.4% [4.6%, 8.8%]; True → coverage 14.2%, risk 6.2% [2.9%, 12.8%]
+*multi:* False → coverage 24.9%, risk 7.0% [5.2%, 9.4%]; True → coverage 16.2%, risk 6.3% [3.1%, 12.4%]
 
 ### Group-conditional guarantee
 
-Each group certified on its own calibration questions, at δ/24 so all hold together. Overall test coverage 0.0% (vs 20.7% with one global τ\*), risk –. Groups with too few calibration questions certify nothing and escalate everything.
+Each merged group (`domain`: specialties merged by curriculum phase, see `medrouter/data.py`) is certified on its own calibration questions, at δ/G so all groups hold together. A group whose evidence is too thin keeps nothing and escalates everything.
 
-| group | n cal | τ_g | test coverage | test risk |
+**α = 10%**, δ/8: overall test coverage 0.0% (one global τ\*: 22.9%), risk –.
+
+| group | n cal | τ_g | test coverage | test risk [95% CI] | within α |
+|---|---|---|---|---|---|
+| Basic sciences | 289 | keep none | 0.0% | – [–, –] | – |
+| Dental | 659 | keep none | 0.0% | – [–, –] | – |
+| Medicine & allied | 333 | keep none | 0.0% | – [–, –] | – |
+| Para-clinical & public health | 449 | keep none | 0.0% | – [–, –] | – |
+| PubMedQA | 300 | keep none | 0.0% | – [–, –] | – |
+| Surgery, O&G & allied | 361 | keep none | 0.0% | – [–, –] | – |
+| USMLE Step 1 | 340 | keep none | 0.0% | – [–, –] | – |
+| USMLE Step 2&3 | 297 | keep none | 0.0% | – [–, –] | – |
+
+**α = 20%**, δ/8: overall test coverage 6.0% (one global τ\*: 41.5%), risk 11.6%.
+
+| group | n cal | τ_g | test coverage | test risk [95% CI] | within α |
+|---|---|---|---|---|---|
+| Basic sciences | 289 | keep none | 0.0% | – [–, –] | – |
+| Dental | 659 | keep none | 0.0% | – [–, –] | – |
+| Medicine & allied | 333 | keep none | 0.0% | – [–, –] | – |
+| Para-clinical & public health | 449 | keep none | 0.0% | – [–, –] | – |
+| PubMedQA | 300 | 0.253 | 60.3% | 11.6% [7.7%, 17.1%] | yes |
+| Surgery, O&G & allied | 361 | keep none | 0.0% | – [–, –] | – |
+| USMLE Step 1 | 340 | keep none | 0.0% | – [–, –] | – |
+| USMLE Step 2&3 | 297 | keep none | 0.0% | – [–, –] | – |
+
+### How stable is the certificate? (`learned+second`, 50 random cal/test re-splits)
+
+The calibration and test questions are pooled and split in half again at random (by dataset), the threshold re-certified on the new cal half and read on the new test half. The spread is how much the headline numbers owe to the one split above. *Test risk over α* counts re-splits where the observed test risk exceeded α; some is expected from test-sample noise even when the guarantee holds.
+
+| α | coverage: median [2.5%, 97.5%] | keeps nothing | test risk: median [2.5%, 97.5%] | test risk over α |
 |---|---|---|---|---|
-| Anaesthesia | 17 | keep none | 0.0% | – |
-| Anatomy | 117 | keep none | 0.0% | – |
-| Biochemistry | 86 | keep none | 0.0% | – |
-| Dental | 659 | keep none | 0.0% | – |
-| ENT | 26 | keep none | 0.0% | – |
-| Forensic Medicine | 34 | keep none | 0.0% | – |
-| Gynaecology & Obstetrics | 112 | keep none | 0.0% | – |
-| Medicine | 148 | keep none | 0.0% | – |
-| Microbiology | 61 | keep none | 0.0% | – |
-| Ophthalmology | 29 | keep none | 0.0% | – |
-| Orthopaedics | 10 | keep none | 0.0% | – |
-| Pathology | 168 | keep none | 0.0% | – |
-| Pediatrics | 117 | keep none | 0.0% | – |
-| Pharmacology | 122 | keep none | 0.0% | – |
-| Physiology | 86 | keep none | 0.0% | – |
-| Psychiatry | 8 | keep none | 0.0% | – |
-| PubMedQA | 300 | keep none | 0.0% | – |
-| Radiology | 34 | keep none | 0.0% | – |
-| Skin | 8 | keep none | 0.0% | – |
-| Social & Preventive Medicine | 64 | keep none | 0.0% | – |
-| Surgery | 184 | keep none | 0.0% | – |
-| USMLE Step 1 | 340 | keep none | 0.0% | – |
-| USMLE Step 2&3 | 297 | keep none | 0.0% | – |
-| Unknown | 1 | keep none | 0.0% | – |
+| 5% | 0.0% [0.0%, 0.0%] | 49/50 | 5.7% [5.7%, 5.7%] | 1/1 |
+| 10% | 23.4% [0.0%, 25.2%] | 6/50 | 7.1% [5.2%, 9.4%] | 0/44 |
+| 20% | 45.0% [41.4%, 47.7%] | 0/50 | 17.1% [13.9%, 19.9%] | 2/50 |
 
 ## 4. Confident-wrong answers (`medgemma-4b`, test)
 
-1165 of 1349 wrong answers (86.4%) were given with probability ≥ 0.9. The router still keeps 40 of them local at α = 10%.
+1165 of 1349 wrong answers (86.4%) were given with probability ≥ 0.9. The router still keeps 48 of them local at α = 10%.
 The second model disagrees on 770 of them (66.1%): a second opinion catches errors that confidence alone cannot.
 
 *Confident-wrong rate by dataset:* medmcqa 40.4%; medqa 38.5%; pubmedqa 24.7%
 
-*Confident-wrong rate by task:* mechanism 46.2%; other 39.1%; diagnosis 32.7%; management 32.3%; pharmacology 28.0%
+*Confident-wrong rate by task:* mechanism 44.8%; recall 43.1%; anatomy & localisation 42.6%; risk & complications 39.4%; statistics 36.0%; diagnosis 33.1%; management 31.8%; pharmacology 25.7%
 
 *Confident-wrong rate by group:* Ophthalmology 55.2%; Surgery 44.9%; Dental 44.8%; Social & Preventive Medicine 44.6%; Skin 44.4%; Biochemistry 43.5%; Forensic Medicine 42.4%; Anaesthesia 41.2%
 
@@ -169,11 +195,11 @@ Coverage = share of questions answered locally. Risk = share of those answered w
 | confidence | 10% | 0.073 | 25.1% | 7.5% [5.8%, 9.6%] | yes |
 | confidence | 20% | 0.293 | 51.8% | 16.7% [14.9%, 18.6%] | yes |
 | learned | 5% | keep none | 0.0% | – [–, –] | yes |
-| learned | 10% | 0.132 | 24.5% | 8.2% [6.5%, 10.4%] | yes |
-| learned | 20% | 0.346 | 49.6% | 16.6% [14.8%, 18.6%] | yes |
+| learned | 10% | 0.133 | 24.6% | 8.3% [6.6%, 10.5%] | yes |
+| learned | 20% | 0.336 | 48.9% | 16.3% [14.5%, 18.3%] | yes |
 | learned+second | 5% | keep none | 0.0% | – [–, –] | yes |
-| learned+second | 10% | 0.112 | 25.1% | 7.6% [5.9%, 9.7%] | yes |
-| learned+second | 20% | 0.325 | 48.3% | 14.8% [13.1%, 16.7%] | yes |
+| learned+second | 10% | 0.116 | 25.4% | 7.8% [6.1%, 9.9%] | yes |
+| learned+second | 20% | 0.317 | 48.1% | 14.6% [12.9%, 16.5%] | yes |
 
 ## 3. Where does one global guarantee break? (`qwen3.5-4b`, router `learned+second`, α = 10%)
 
@@ -183,9 +209,22 @@ The global τ\* keeps overall risk under α. Read by group, some specialties and
 
 | dataset | n | accuracy | coverage | risk [95% CI] |  |
 |---|---|---|---|---|---|
-| medqa | 636 | 69.7% | 31.6% | 8.5% [5.3%, 13.1%] |  |
-| medmcqa | 2092 | 60.0% | 21.4% | 7.8% [5.7%, 10.7%] |  |
-| pubmedqa | 300 | 76.0% | 37.0% | 5.4% [2.5%, 11.3%] |  |
+| medqa | 636 | 69.7% | 31.3% | 8.5% [5.4%, 13.3%] |  |
+| pubmedqa | 300 | 76.0% | 39.7% | 7.6% [4.0%, 13.8%] |  |
+| medmcqa | 2092 | 60.0% | 21.6% | 7.5% [5.4%, 10.4%] |  |
+
+### By merged group
+
+| domain | n | accuracy | coverage | risk [95% CI] |  |
+|---|---|---|---|---|---|
+| USMLE Step 2&3 | 297 | 69.0% | 35.4% | 13.3% [8.1%, 21.1%] | over α |
+| Medicine & allied | 334 | 62.6% | 23.1% | 11.7% [6.3%, 20.7%] | over α |
+| Dental | 659 | 53.1% | 12.4% | 8.5% [4.2%, 16.6%] |  |
+| PubMedQA | 300 | 76.0% | 39.7% | 7.6% [4.0%, 13.8%] |  |
+| Para-clinical & public health | 449 | 65.7% | 31.0% | 7.2% [4.0%, 12.7%] |  |
+| Surgery, O&G & allied | 363 | 59.0% | 19.6% | 7.0% [3.0%, 15.4%] |  |
+| Basic sciences | 287 | 65.2% | 28.6% | 3.7% [1.3%, 10.2%] |  |
+| USMLE Step 1 | 339 | 70.2% | 27.7% | 3.2% [1.1%, 9.0%] |  |
 
 ### By specialty / USMLE step
 
@@ -193,24 +232,24 @@ The global τ\* keeps overall risk under α. Read by group, some specialties and
 |---|---|---|---|---|---|
 | Skin | 9 | 55.6% | 55.6% | 60.0% [23.1%, 88.2%] | **over α (significant)** |
 | Ophthalmology | 29 | 62.1% | 10.3% | 33.3% [6.1%, 79.2%] | over α |
-| USMLE Step 2&3 | 297 | 69.0% | 35.7% | 13.2% [8.0%, 21.0%] | over α |
-| Social & Preventive Medicine | 65 | 55.4% | 26.2% | 11.8% [3.3%, 34.3%] | over α |
-| Pediatrics | 117 | 61.5% | 22.2% | 11.5% [4.0%, 29.0%] | over α |
-| Microbiology | 61 | 68.9% | 31.1% | 10.5% [2.9%, 31.4%] | over α |
-| Dental | 659 | 53.1% | 11.4% | 9.3% [4.6%, 18.0%] |  |
-| Medicine | 147 | 63.9% | 22.4% | 9.1% [3.1%, 23.6%] |  |
+| USMLE Step 2&3 | 297 | 69.0% | 35.4% | 13.3% [8.1%, 21.1%] | over α |
+| Social & Preventive Medicine | 65 | 55.4% | 24.6% | 12.5% [3.5%, 36.0%] | over α |
+| Pediatrics | 117 | 61.5% | 25.6% | 10.0% [3.5%, 25.6%] |  |
+| Medicine | 147 | 63.9% | 23.1% | 8.8% [3.0%, 23.0%] |  |
+| Dental | 659 | 53.1% | 12.4% | 8.5% [4.2%, 16.6%] |  |
 | Surgery | 185 | 57.8% | 20.5% | 7.9% [2.7%, 20.8%] |  |
+| PubMedQA | 300 | 76.0% | 39.7% | 7.6% [4.0%, 13.8%] |  |
 | Pharmacology | 121 | 69.4% | 45.5% | 7.3% [2.9%, 17.3%] |  |
-| Pathology | 169 | 69.2% | 28.4% | 6.2% [2.1%, 16.8%] |  |
+| Pathology | 169 | 69.2% | 27.2% | 6.5% [2.2%, 17.5%] |  |
 | Biochemistry | 85 | 75.3% | 40.0% | 5.9% [1.6%, 19.1%] |  |
-| PubMedQA | 300 | 76.0% | 37.0% | 5.4% [2.5%, 11.3%] |  |
-| Anatomy | 117 | 57.3% | 20.5% | 4.2% [0.7%, 20.2%] |  |
-| Gynaecology & Obstetrics | 112 | 62.5% | 22.3% | 4.0% [0.7%, 19.5%] |  |
-| USMLE Step 1 | 339 | 70.2% | 28.0% | 3.2% [1.1%, 8.9%] |  |
-| Forensic Medicine | 33 | 48.5% | 15.2% | 0.0% [0.0%, 43.4%] |  |
-| Anaesthesia | 17 | 47.1% | 17.6% | 0.0% [0.0%, 56.2%] |  |
+| Microbiology | 61 | 68.9% | 29.5% | 5.6% [1.0%, 25.8%] |  |
+| Anatomy | 117 | 57.3% | 19.7% | 4.3% [0.8%, 21.0%] |  |
+| Gynaecology & Obstetrics | 112 | 62.5% | 20.5% | 4.3% [0.8%, 21.0%] |  |
+| USMLE Step 1 | 339 | 70.2% | 27.7% | 3.2% [1.1%, 9.0%] |  |
+| Forensic Medicine | 33 | 48.5% | 12.1% | 0.0% [0.0%, 49.0%] |  |
+| Anaesthesia | 17 | 47.1% | 5.9% | 0.0% [0.0%, 79.3%] |  |
 | ENT | 27 | 51.9% | 18.5% | 0.0% [0.0%, 43.4%] |  |
-| Physiology | 85 | 65.9% | 28.2% | 0.0% [0.0%, 13.8%] |  |
+| Physiology | 85 | 65.9% | 29.4% | 0.0% [0.0%, 13.3%] |  |
 | Orthopaedics | 10 | 50.0% | 20.0% | 0.0% [0.0%, 65.8%] |  |
 | Radiology | 35 | 62.9% | 14.3% | 0.0% [0.0%, 43.4%] |  |
 | Psychiatry | 8 | 87.5% | 25.0% | 0.0% [0.0%, 65.8%] |  |
@@ -220,57 +259,70 @@ The global τ\* keeps overall risk under α. Read by group, some specialties and
 
 | task | n | accuracy | coverage | risk [95% CI] |  |
 |---|---|---|---|---|---|
-| management | 189 | 66.7% | 32.3% | 9.8% [4.6%, 19.8%] |  |
-| other | 2379 | 61.9% | 22.7% | 7.6% [5.7%, 10.2%] |  |
-| diagnosis | 150 | 80.0% | 44.0% | 7.6% [3.3%, 16.5%] |  |
-| mechanism | 210 | 66.2% | 29.0% | 6.6% [2.6%, 15.7%] |  |
-| pharmacology | 100 | 69.0% | 33.0% | 6.1% [1.7%, 19.6%] |  |
+| statistics | 50 | 70.0% | 32.0% | 12.5% [3.5%, 36.0%] | over α |
+| management | 239 | 68.2% | 30.5% | 11.0% [5.7%, 20.2%] | over α |
+| risk & complications | 188 | 62.8% | 19.7% | 10.8% [4.3%, 24.7%] | over α |
+| anatomy & localisation | 148 | 62.2% | 20.3% | 10.0% [3.5%, 25.6%] |  |
+| diagnosis | 260 | 72.3% | 37.3% | 9.3% [5.0%, 16.7%] |  |
+| research | 300 | 76.0% | 39.7% | 7.6% [4.0%, 13.8%] |  |
+| recall | 1468 | 57.9% | 19.2% | 7.1% [4.6%, 10.7%] |  |
+| mechanism | 239 | 67.4% | 28.5% | 4.4% [1.5%, 12.2%] |  |
+| pharmacology | 136 | 66.9% | 34.6% | 4.3% [1.2%, 14.2%] |  |
 
-*negated:* True → coverage 11.9%, risk 9.1% [3.1%, 23.6%]; False → coverage 26.4%, risk 7.6% [5.9%, 9.7%]
+*negated:* True → coverage 11.5%, risk 9.4% [3.2%, 24.2%]; False → coverage 26.8%, risk 7.7% [6.0%, 9.9%]
 
-*numeric:* True → coverage 29.7%, risk 10.0% [5.7%, 17.0%]; False → coverage 24.5%, risk 7.2% [5.5%, 9.5%]
+*numeric:* True → coverage 29.7%, risk 10.9% [6.4%, 18.1%]; False → coverage 24.8%, risk 7.3% [5.5%, 9.5%]
 
-*multi:* True → coverage 16.4%, risk 8.9% [4.9%, 15.7%]; False → coverage 27.6%, risk 7.4% [5.6%, 9.7%]
+*multi:* True → coverage 17.8%, risk 8.2% [4.5%, 14.4%]; False → coverage 27.6%, risk 7.7% [5.9%, 10.0%]
 
 ### Group-conditional guarantee
 
-Each group certified on its own calibration questions, at δ/24 so all hold together. Overall test coverage 0.0% (vs 25.1% with one global τ\*), risk –. Groups with too few calibration questions certify nothing and escalate everything.
+Each merged group (`domain`: specialties merged by curriculum phase, see `medrouter/data.py`) is certified on its own calibration questions, at δ/G so all groups hold together. A group whose evidence is too thin keeps nothing and escalates everything.
 
-| group | n cal | τ_g | test coverage | test risk |
+**α = 10%**, δ/8: overall test coverage 0.0% (one global τ\*: 25.4%), risk –.
+
+| group | n cal | τ_g | test coverage | test risk [95% CI] | within α |
+|---|---|---|---|---|---|
+| Basic sciences | 289 | keep none | 0.0% | – [–, –] | – |
+| Dental | 659 | keep none | 0.0% | – [–, –] | – |
+| Medicine & allied | 333 | keep none | 0.0% | – [–, –] | – |
+| Para-clinical & public health | 449 | keep none | 0.0% | – [–, –] | – |
+| PubMedQA | 300 | keep none | 0.0% | – [–, –] | – |
+| Surgery, O&G & allied | 361 | keep none | 0.0% | – [–, –] | – |
+| USMLE Step 1 | 340 | keep none | 0.0% | – [–, –] | – |
+| USMLE Step 2&3 | 297 | keep none | 0.0% | – [–, –] | – |
+
+**α = 20%**, δ/8: overall test coverage 10.0% (one global τ\*: 48.1%), risk 13.6%.
+
+| group | n cal | τ_g | test coverage | test risk [95% CI] | within α |
+|---|---|---|---|---|---|
+| Basic sciences | 289 | keep none | 0.0% | – [–, –] | – |
+| Dental | 659 | keep none | 0.0% | – [–, –] | – |
+| Medicine & allied | 333 | keep none | 0.0% | – [–, –] | – |
+| Para-clinical & public health | 449 | keep none | 0.0% | – [–, –] | – |
+| PubMedQA | 300 | 0.182 | 54.3% | 10.4% [6.6%, 16.1%] | yes |
+| Surgery, O&G & allied | 361 | keep none | 0.0% | – [–, –] | – |
+| USMLE Step 1 | 340 | keep none | 0.0% | – [–, –] | – |
+| USMLE Step 2&3 | 297 | 0.199 | 46.8% | 17.3% [11.9%, 24.4%] | yes |
+
+### How stable is the certificate? (`learned+second`, 50 random cal/test re-splits)
+
+The calibration and test questions are pooled and split in half again at random (by dataset), the threshold re-certified on the new cal half and read on the new test half. The spread is how much the headline numbers owe to the one split above. *Test risk over α* counts re-splits where the observed test risk exceeded α; some is expected from test-sample noise even when the guarantee holds.
+
+| α | coverage: median [2.5%, 97.5%] | keeps nothing | test risk: median [2.5%, 97.5%] | test risk over α |
 |---|---|---|---|---|
-| Anaesthesia | 17 | keep none | 0.0% | – |
-| Anatomy | 117 | keep none | 0.0% | – |
-| Biochemistry | 86 | keep none | 0.0% | – |
-| Dental | 659 | keep none | 0.0% | – |
-| ENT | 26 | keep none | 0.0% | – |
-| Forensic Medicine | 34 | keep none | 0.0% | – |
-| Gynaecology & Obstetrics | 112 | keep none | 0.0% | – |
-| Medicine | 148 | keep none | 0.0% | – |
-| Microbiology | 61 | keep none | 0.0% | – |
-| Ophthalmology | 29 | keep none | 0.0% | – |
-| Orthopaedics | 10 | keep none | 0.0% | – |
-| Pathology | 168 | keep none | 0.0% | – |
-| Pediatrics | 117 | keep none | 0.0% | – |
-| Pharmacology | 122 | keep none | 0.0% | – |
-| Physiology | 86 | keep none | 0.0% | – |
-| Psychiatry | 8 | keep none | 0.0% | – |
-| PubMedQA | 300 | keep none | 0.0% | – |
-| Radiology | 34 | keep none | 0.0% | – |
-| Skin | 8 | keep none | 0.0% | – |
-| Social & Preventive Medicine | 64 | keep none | 0.0% | – |
-| Surgery | 184 | keep none | 0.0% | – |
-| USMLE Step 1 | 340 | keep none | 0.0% | – |
-| USMLE Step 2&3 | 297 | keep none | 0.0% | – |
-| Unknown | 1 | keep none | 0.0% | – |
+| 5% | 0.0% [0.0%, 0.0%] | 49/50 | 5.7% [5.7%, 5.7%] | 1/1 |
+| 10% | 24.7% [0.0%, 28.4%] | 5/50 | 7.1% [5.4%, 9.1%] | 0/45 |
+| 20% | 50.3% [48.3%, 52.1%] | 0/50 | 17.1% [15.0%, 18.7%] | 0/50 |
 
 ## 4. Confident-wrong answers (`qwen3.5-4b`, test)
 
-81 of 1102 wrong answers (7.4%) were given with probability ≥ 0.9. The router still keeps 39 of them local at α = 10%.
+81 of 1102 wrong answers (7.4%) were given with probability ≥ 0.9. The router still keeps 41 of them local at α = 10%.
 The second model disagrees on 26 of them (32.1%): a second opinion catches errors that confidence alone cannot.
 
 *Confident-wrong rate by dataset:* pubmedqa 6.3%; medmcqa 2.5%; medqa 1.6%
 
-*Confident-wrong rate by task:* other 2.9%; mechanism 2.9%; pharmacology 2.0%; diagnosis 1.3%; management 1.1%
+*Confident-wrong rate by task:* research 6.3%; statistics 6.0%; anatomy & localisation 3.4%; management 2.5%; recall 2.2%; risk & complications 2.1%; mechanism 2.1%; diagnosis 1.5%
 
 *Confident-wrong rate by group:* Skin 11.1%; PubMedQA 6.3%; Anaesthesia 5.9%; Pathology 5.3%; Pharmacology 5.0%; Surgery 3.8%; Ophthalmology 3.4%; Pediatrics 3.4%
 

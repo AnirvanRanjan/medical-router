@@ -31,9 +31,13 @@ The evaluation pool is split 50/50 into **calibration** and **test**, stratified
 `scripts/01_download.py` and never committed.
 
 Every question becomes one record: `id, dataset, split, question, options{A..}, answer, group,
-task, flags`. `task` is a rule-based tag from the question stem (diagnosis, management/treatment,
-pharmacology, mechanism/cause, other) so that risk can be read by what the question asks, not only
-by subject. `flags` mark negated stems ("all EXCEPT", "NOT"), MedMCQA "multi" questions, and
+domain, task, flags`. `task` is a rule-based tag read from the question's last sentence, where an
+exam question says what it wants (statistics, diagnosis, management, mechanism, pharmacology,
+risk & complications, anatomy & localisation; "recall" when none applies, which is mostly short
+MedMCQA fact questions; "research" for all of PubMedQA), so that risk can be read by what the
+question asks, not only by subject. `domain` merges the 24 groups into 8 by curriculum phase (basic
+sciences; para-clinical & public health; medicine & allied; surgery, O&G & allied; dental; USMLE
+Step 1; USMLE Step 2&3; PubMedQA). `flags` mark negated stems ("all EXCEPT", "NOT"), MedMCQA "multi" questions, and
 questions with doses or lab values.
 
 ## Models and signals
@@ -91,7 +95,14 @@ true risk, and reached 74% coverage where the best possible was 89% (α = 0.10).
 
 **Group-conditional version.** The same test run separately in every group with δ / G
 (Bonferroni over G groups), so that *every* specialty meets α simultaneously with probability 1 − δ.
-Small groups certify little and therefore escalate more, which is the honest outcome.
+Small groups certify little and therefore escalate more, which is the honest outcome. It is run on
+the 8 merged `domain`s, not the 24 specialties (8–660 calibration questions each, too few at δ/24),
+at α = 0.10 and 0.20.
+
+**Stability.** The certificate is read on one cal/test split. To show how much the numbers owe to that
+split, the pooled cal + test questions are re-split at random (stratified by dataset) R = 50 times,
+re-certified and re-read: the report gives the spread of coverage and test risk and how often the
+certificate keeps nothing.
 
 ## What is reported (`scripts/04_analyse.py` → `notes/risk_report.md` + figures)
 

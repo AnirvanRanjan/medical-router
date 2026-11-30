@@ -76,16 +76,16 @@
       "errors_kept": 0
      },
      "0.2": {
-      "tau": 0.1479984285730391,
-      "cal_coverage": 0.13143989431968295,
-      "cal_risk": 0.14824120603015076,
+      "tau": 0.15334455207193187,
+      "cal_coverage": 0.14464993394980186,
+      "cal_risk": 0.1506849315068493,
       "n": 3028,
-      "kept": 402,
-      "coverage": 0.13276089828269486,
-      "risk": 0.17164179104477612,
-      "risk_lo": 0.13793268540327439,
-      "risk_hi": 0.21156721800731734,
-      "errors_kept": 69
+      "kept": 436,
+      "coverage": 0.14398943196829592,
+      "risk": 0.16972477064220184,
+      "risk_lo": 0.13740843386635718,
+      "risk_hi": 0.20781039036491158,
+      "errors_kept": 74
      }
     },
     "learned+second": {
@@ -102,59 +102,133 @@
       "errors_kept": 0
      },
      "0.1": {
-      "tau": 0.10159416923558207,
-      "cal_coverage": 0.21961690885072654,
-      "cal_risk": 0.07067669172932331,
+      "tau": 0.1171053075214594,
+      "cal_coverage": 0.23844121532364598,
+      "cal_risk": 0.06925207756232687,
       "n": 3028,
-      "kept": 628,
-      "coverage": 0.2073976221928666,
-      "risk": 0.06369426751592357,
-      "risk_lo": 0.04712118845443933,
-      "risk_hi": 0.08557282852703196,
-      "errors_kept": 40
+      "kept": 694,
+      "coverage": 0.22919418758256274,
+      "risk": 0.069164265129683,
+      "risk_lo": 0.0525613236334108,
+      "risk_hi": 0.09051068583120124,
+      "errors_kept": 48
      },
      "0.2": {
-      "tau": 0.3134106894588761,
-      "cal_coverage": 0.41380449141347425,
-      "cal_risk": 0.16999201915403034,
+      "tau": 0.3214254529764684,
+      "cal_coverage": 0.42073976221928666,
+      "cal_risk": 0.1726844583987441,
       "n": 3028,
-      "kept": 1252,
-      "coverage": 0.4134742404227213,
-      "risk": 0.1389776357827476,
-      "risk_lo": 0.12091780110929001,
-      "risk_hi": 0.15924619409520074,
-      "errors_kept": 174
+      "kept": 1258,
+      "coverage": 0.4154557463672391,
+      "risk": 0.13990461049284578,
+      "risk_lo": 0.12182948267450959,
+      "risk_hi": 0.16017231533246684,
+      "errors_kept": 176
      }
     }
    },
    "best_router": "learned+second",
    "by_dataset": [
     {
-     "dataset": "pubmedqa",
-     "n": 300,
-     "accuracy": "73.3%",
-     "coverage": "34.3%",
-     "risk [95% CI]": "6.8% [3.3%, 13.4%]",
-     "_risk": 0.06796116504854369,
-     "_cov": 0.3433333333333333
-    },
-    {
      "dataset": "medmcqa",
      "n": 2092,
      "accuracy": "53.2%",
-     "coverage": "17.3%",
-     "risk [95% CI]": "6.4% [4.3%, 9.4%]",
-     "_risk": 0.06371191135734072,
-     "_cov": 0.1725621414913958
+     "coverage": "19.6%",
+     "risk [95% CI]": "7.1% [5.0%, 10.0%]",
+     "_risk": 0.07073170731707316,
+     "_cov": 0.1959847036328872
     },
     {
      "dataset": "medqa",
      "n": 636,
      "accuracy": "54.4%",
-     "coverage": "25.8%",
-     "risk [95% CI]": "6.1% [3.3%, 10.9%]",
-     "_risk": 0.06097560975609756,
-     "_cov": 0.2578616352201258
+     "coverage": "27.0%",
+     "risk [95% CI]": "7.0% [4.0%, 11.8%]",
+     "_risk": 0.06976744186046512,
+     "_cov": 0.27044025157232704
+    },
+    {
+     "dataset": "pubmedqa",
+     "n": 300,
+     "accuracy": "73.3%",
+     "coverage": "37.3%",
+     "risk [95% CI]": "6.2% [3.1%, 12.3%]",
+     "_risk": 0.0625,
+     "_cov": 0.37333333333333335
+    }
+   ],
+   "by_domain": [
+    {
+     "domain": "USMLE Step 2&3",
+     "n": 297,
+     "accuracy": "57.6%",
+     "coverage": "29.0%",
+     "risk [95% CI]": "11.6% [6.4%, 20.1%]",
+     "_risk": 0.11627906976744186,
+     "_cov": 0.2895622895622896
+    },
+    {
+     "domain": "Medicine & allied",
+     "n": 334,
+     "accuracy": "58.1%",
+     "coverage": "19.8%",
+     "risk [95% CI]": "9.1% [4.2%, 18.4%]",
+     "_risk": 0.09090909090909091,
+     "_cov": 0.19760479041916168
+    },
+    {
+     "domain": "Surgery, O&G & allied",
+     "n": 363,
+     "accuracy": "50.7%",
+     "coverage": "18.7%",
+     "risk [95% CI]": "8.8% [4.1%, 17.9%]",
+     "_risk": 0.08823529411764706,
+     "_cov": 0.18732782369146006
+    },
+    {
+     "domain": "Para-clinical & public health",
+     "n": 449,
+     "accuracy": "58.6%",
+     "coverage": "27.8%",
+     "risk [95% CI]": "8.0% [4.4%, 14.1%]",
+     "_risk": 0.08,
+     "_cov": 0.27839643652561247
+    },
+    {
+     "domain": "Dental",
+     "n": 659,
+     "accuracy": "47.8%",
+     "coverage": "12.4%",
+     "risk [95% CI]": "7.3% [3.4%, 15.1%]",
+     "_risk": 0.07317073170731707,
+     "_cov": 0.1244309559939302
+    },
+    {
+     "domain": "PubMedQA",
+     "n": 300,
+     "accuracy": "73.3%",
+     "coverage": "37.3%",
+     "risk [95% CI]": "6.2% [3.1%, 12.3%]",
+     "_risk": 0.0625,
+     "_cov": 0.37333333333333335
+    },
+    {
+     "domain": "USMLE Step 1",
+     "n": 339,
+     "accuracy": "51.6%",
+     "coverage": "25.4%",
+     "risk [95% CI]": "2.3% [0.6%, 8.1%]",
+     "_risk": 0.023255813953488372,
+     "_cov": 0.2536873156342183
+    },
+    {
+     "domain": "Basic sciences",
+     "n": 287,
+     "accuracy": "54.7%",
+     "coverage": "24.0%",
+     "risk [95% CI]": "1.4% [0.3%, 7.8%]",
+     "_risk": 0.014492753623188406,
+     "_cov": 0.24041811846689895
     }
    ],
    "by_group": [
@@ -171,46 +245,55 @@
      "group": "Ophthalmology",
      "n": 29,
      "accuracy": "44.8%",
-     "coverage": "6.9%",
-     "risk [95% CI]": "50.0% [9.5%, 90.5%]",
-     "_risk": 0.5,
-     "_cov": 0.06896551724137931
+     "coverage": "10.3%",
+     "risk [95% CI]": "33.3% [6.1%, 79.2%]",
+     "_risk": 0.3333333333333333,
+     "_cov": 0.10344827586206896
     },
     {
-     "group": "Pediatrics",
-     "n": 117,
-     "accuracy": "57.3%",
-     "coverage": "19.7%",
-     "risk [95% CI]": "13.0% [4.5%, 32.1%]",
-     "_risk": 0.13043478260869565,
-     "_cov": 0.19658119658119658
+     "group": "Anaesthesia",
+     "n": 17,
+     "accuracy": "52.9%",
+     "coverage": "17.6%",
+     "risk [95% CI]": "33.3% [6.1%, 79.2%]",
+     "_risk": 0.3333333333333333,
+     "_cov": 0.17647058823529413
     },
     {
      "group": "USMLE Step 2&3",
      "n": 297,
      "accuracy": "57.6%",
-     "coverage": "26.9%",
-     "risk [95% CI]": "10.0% [5.2%, 18.5%]",
-     "_risk": 0.1,
-     "_cov": 0.26936026936026936
-    },
-    {
-     "group": "Dental",
-     "n": 659,
-     "accuracy": "47.8%",
-     "coverage": "10.0%",
-     "risk [95% CI]": "9.1% [4.2%, 18.4%]",
-     "_risk": 0.09090909090909091,
-     "_cov": 0.10015174506828528
+     "coverage": "29.0%",
+     "risk [95% CI]": "11.6% [6.4%, 20.1%]",
+     "_risk": 0.11627906976744186,
+     "_cov": 0.2895622895622896
     },
     {
      "group": "Pharmacology",
      "n": 121,
      "accuracy": "66.9%",
-     "coverage": "39.7%",
-     "risk [95% CI]": "8.3% [3.3%, 19.6%]",
-     "_risk": 0.08333333333333333,
-     "_cov": 0.39669421487603307
+     "coverage": "44.6%",
+     "risk [95% CI]": "11.1% [5.2%, 22.2%]",
+     "_risk": 0.1111111111111111,
+     "_cov": 0.4462809917355372
+    },
+    {
+     "group": "Surgery",
+     "n": 185,
+     "accuracy": "48.6%",
+     "coverage": "19.5%",
+     "risk [95% CI]": "11.1% [4.4%, 25.3%]",
+     "_risk": 0.1111111111111111,
+     "_cov": 0.1945945945945946
+    },
+    {
+     "group": "Pediatrics",
+     "n": 117,
+     "accuracy": "57.3%",
+     "coverage": "21.4%",
+     "risk [95% CI]": "8.0% [2.2%, 25.0%]",
+     "_risk": 0.08,
+     "_cov": 0.21367521367521367
     },
     {
      "group": "Social & Preventive Medicine",
@@ -222,103 +305,112 @@
      "_cov": 0.2
     },
     {
+     "group": "Dental",
+     "n": 659,
+     "accuracy": "47.8%",
+     "coverage": "12.4%",
+     "risk [95% CI]": "7.3% [3.4%, 15.1%]",
+     "_risk": 0.07317073170731707,
+     "_cov": 0.1244309559939302
+    },
+    {
      "group": "PubMedQA",
      "n": 300,
      "accuracy": "73.3%",
-     "coverage": "34.3%",
-     "risk [95% CI]": "6.8% [3.3%, 13.4%]",
-     "_risk": 0.06796116504854369,
-     "_cov": 0.3433333333333333
-    },
-    {
-     "group": "Surgery",
-     "n": 185,
-     "accuracy": "48.6%",
-     "coverage": "17.3%",
-     "risk [95% CI]": "6.2% [1.7%, 20.1%]",
+     "coverage": "37.3%",
+     "risk [95% CI]": "6.2% [3.1%, 12.3%]",
      "_risk": 0.0625,
-     "_cov": 0.17297297297297298
-    },
-    {
-     "group": "Gynaecology & Obstetrics",
-     "n": 112,
-     "accuracy": "54.5%",
-     "coverage": "15.2%",
-     "risk [95% CI]": "5.9% [1.0%, 27.0%]",
-     "_risk": 0.058823529411764705,
-     "_cov": 0.15178571428571427
-    },
-    {
-     "group": "Biochemistry",
-     "n": 85,
-     "accuracy": "52.9%",
-     "coverage": "32.9%",
-     "risk [95% CI]": "3.6% [0.6%, 17.7%]",
-     "_risk": 0.03571428571428571,
-     "_cov": 0.32941176470588235
-    },
-    {
-     "group": "Pathology",
-     "n": 169,
-     "accuracy": "56.8%",
-     "coverage": "20.7%",
-     "risk [95% CI]": "2.9% [0.5%, 14.5%]",
-     "_risk": 0.02857142857142857,
-     "_cov": 0.20710059171597633
-    },
-    {
-     "group": "USMLE Step 1",
-     "n": 339,
-     "accuracy": "51.6%",
-     "coverage": "24.8%",
-     "risk [95% CI]": "2.4% [0.7%, 8.3%]",
-     "_risk": 0.023809523809523808,
-     "_cov": 0.24778761061946902
-    },
-    {
-     "group": "Anaesthesia",
-     "n": 17,
-     "accuracy": "52.9%",
-     "coverage": "11.8%",
-     "risk [95% CI]": "0.0% [0.0%, 65.8%]",
-     "_risk": 0.0,
-     "_cov": 0.11764705882352941
-    },
-    {
-     "group": "Anatomy",
-     "n": 117,
-     "accuracy": "53.8%",
-     "coverage": "13.7%",
-     "risk [95% CI]": "0.0% [0.0%, 19.4%]",
-     "_risk": 0.0,
-     "_cov": 0.13675213675213677
-    },
-    {
-     "group": "Forensic Medicine",
-     "n": 33,
-     "accuracy": "48.5%",
-     "coverage": "12.1%",
-     "risk [95% CI]": "0.0% [0.0%, 49.0%]",
-     "_risk": 0.0,
-     "_cov": 0.12121212121212122
-    },
-    {
-     "group": "ENT",
-     "n": 27,
-     "accuracy": "48.1%",
-     "coverage": "14.8%",
-     "risk [95% CI]": "0.0% [0.0%, 49.0%]",
-     "_risk": 0.0,
-     "_cov": 0.14814814814814814
+     "_cov": 0.37333333333333335
     },
     {
      "group": "Microbiology",
      "n": 61,
      "accuracy": "59.0%",
-     "coverage": "21.3%",
-     "risk [95% CI]": "0.0% [0.0%, 22.8%]",
+     "coverage": "26.2%",
+     "risk [95% CI]": "6.2% [1.1%, 28.3%]",
+     "_risk": 0.0625,
+     "_cov": 0.26229508196721313
+    },
+    {
+     "group": "Pathology",
+     "n": 169,
+     "accuracy": "56.8%",
+     "coverage": "21.9%",
+     "risk [95% CI]": "5.4% [1.5%, 17.7%]",
+     "_risk": 0.05405405405405406,
+     "_cov": 0.21893491124260356
+    },
+    {
+     "group": "Gynaecology & Obstetrics",
+     "n": 112,
+     "accuracy": "54.5%",
+     "coverage": "18.8%",
+     "risk [95% CI]": "4.8% [0.8%, 22.7%]",
+     "_risk": 0.047619047619047616,
+     "_cov": 0.1875
+    },
+    {
+     "group": "Biochemistry",
+     "n": 85,
+     "accuracy": "52.9%",
+     "coverage": "35.3%",
+     "risk [95% CI]": "3.3% [0.6%, 16.7%]",
+     "_risk": 0.03333333333333333,
+     "_cov": 0.35294117647058826
+    },
+    {
+     "group": "USMLE Step 1",
+     "n": 339,
+     "accuracy": "51.6%",
+     "coverage": "25.4%",
+     "risk [95% CI]": "2.3% [0.6%, 8.1%]",
+     "_risk": 0.023255813953488372,
+     "_cov": 0.2536873156342183
+    },
+    {
+     "group": "Forensic Medicine",
+     "n": 33,
+     "accuracy": "48.5%",
+     "coverage": "15.2%",
+     "risk [95% CI]": "0.0% [0.0%, 43.4%]",
      "_risk": 0.0,
-     "_cov": 0.21311475409836064
+     "_cov": 0.15151515151515152
+    },
+    {
+     "group": "ENT",
+     "n": 27,
+     "accuracy": "48.1%",
+     "coverage": "18.5%",
+     "risk [95% CI]": "0.0% [0.0%, 43.4%]",
+     "_risk": 0.0,
+     "_cov": 0.18518518518518517
+    },
+    {
+     "group": "Anatomy",
+     "n": 117,
+     "accuracy": "53.8%",
+     "coverage": "16.2%",
+     "risk [95% CI]": "0.0% [0.0%, 16.8%]",
+     "_risk": 0.0,
+     "_cov": 0.1623931623931624
+    },
+    {
+     "group": "Medicine",
+     "n": 147,
+     "accuracy": "59.2%",
+     "coverage": "18.4%",
+     "risk [95% CI]": "0.0% [0.0%, 12.5%]",
+     "_risk": 0.0,
+     "_cov": 0.1836734693877551
+    },
+    {
+     "group": "Physiology",
+     "n": 85,
+     "accuracy": "57.6%",
+     "coverage": "23.5%",
+     "risk [95% CI]": "0.0% [0.0%, 16.1%]",
+     "_risk": 0.0,
+     "_cov": 0.23529411764705882
     },
     {
      "group": "Orthopaedics",
@@ -330,31 +422,13 @@
      "_cov": 0.3
     },
     {
-     "group": "Physiology",
-     "n": 85,
-     "accuracy": "57.6%",
-     "coverage": "22.4%",
-     "risk [95% CI]": "0.0% [0.0%, 16.8%]",
-     "_risk": 0.0,
-     "_cov": 0.2235294117647059
-    },
-    {
-     "group": "Medicine",
-     "n": 147,
-     "accuracy": "59.2%",
-     "coverage": "17.7%",
-     "risk [95% CI]": "0.0% [0.0%, 12.9%]",
-     "_risk": 0.0,
-     "_cov": 0.17687074829931973
-    },
-    {
      "group": "Radiology",
      "n": 35,
      "accuracy": "60.0%",
-     "coverage": "14.3%",
-     "risk [95% CI]": "0.0% [0.0%, 43.4%]",
+     "coverage": "17.1%",
+     "risk [95% CI]": "0.0% [0.0%, 39.0%]",
      "_risk": 0.0,
-     "_cov": 0.14285714285714285
+     "_cov": 0.17142857142857143
     },
     {
      "group": "Psychiatry",
@@ -377,228 +451,267 @@
    ],
    "by_task": [
     {
+     "task": "statistics",
+     "n": 50,
+     "accuracy": "58.0%",
+     "coverage": "30.0%",
+     "risk [95% CI]": "13.3% [3.7%, 37.9%]",
+     "_risk": 0.13333333333333333,
+     "_cov": 0.3
+    },
+    {
      "task": "management",
-     "n": 189,
-     "accuracy": "64.0%",
-     "coverage": "27.5%",
-     "risk [95% CI]": "9.6% [4.2%, 20.6%]",
-     "_risk": 0.09615384615384616,
-     "_cov": 0.2751322751322751
+     "n": 239,
+     "accuracy": "63.2%",
+     "coverage": "29.3%",
+     "risk [95% CI]": "12.9% [6.9%, 22.7%]",
+     "_risk": 0.12857142857142856,
+     "_cov": 0.2928870292887029
     },
     {
-     "task": "pharmacology",
-     "n": 100,
-     "accuracy": "60.0%",
-     "coverage": "26.0%",
-     "risk [95% CI]": "7.7% [2.1%, 24.1%]",
-     "_risk": 0.07692307692307693,
-     "_cov": 0.26
-    },
-    {
-     "task": "other",
-     "n": 2379,
-     "accuracy": "54.6%",
-     "coverage": "18.7%",
-     "risk [95% CI]": "6.3% [4.4%, 9.0%]",
-     "_risk": 0.06306306306306306,
-     "_cov": 0.18663303909205547
+     "task": "anatomy & localisation",
+     "n": 148,
+     "accuracy": "52.0%",
+     "coverage": "18.2%",
+     "risk [95% CI]": "11.1% [3.9%, 28.1%]",
+     "_risk": 0.1111111111111111,
+     "_cov": 0.18243243243243243
     },
     {
      "task": "diagnosis",
-     "n": 150,
-     "accuracy": "63.3%",
-     "coverage": "36.7%",
-     "risk [95% CI]": "5.5% [1.9%, 14.9%]",
-     "_risk": 0.05454545454545454,
-     "_cov": 0.36666666666666664
+     "n": 260,
+     "accuracy": "63.5%",
+     "coverage": "34.6%",
+     "risk [95% CI]": "7.8% [3.8%, 15.2%]",
+     "_risk": 0.07777777777777778,
+     "_cov": 0.34615384615384615
+    },
+    {
+     "task": "pharmacology",
+     "n": 136,
+     "accuracy": "64.0%",
+     "coverage": "32.4%",
+     "risk [95% CI]": "6.8% [2.3%, 18.2%]",
+     "_risk": 0.06818181818181818,
+     "_cov": 0.3235294117647059
+    },
+    {
+     "task": "research",
+     "n": 300,
+     "accuracy": "73.3%",
+     "coverage": "37.3%",
+     "risk [95% CI]": "6.2% [3.1%, 12.3%]",
+     "_risk": 0.0625,
+     "_cov": 0.37333333333333335
+    },
+    {
+     "task": "recall",
+     "n": 1468,
+     "accuracy": "49.7%",
+     "coverage": "17.0%",
+     "risk [95% CI]": "5.6% [3.4%, 9.2%]",
+     "_risk": 0.05622489959839357,
+     "_cov": 0.16961852861035423
     },
     {
      "task": "mechanism",
-     "n": 210,
-     "accuracy": "49.5%",
-     "coverage": "24.3%",
-     "risk [95% CI]": "3.9% [1.1%, 13.2%]",
-     "_risk": 0.0392156862745098,
-     "_cov": 0.24285714285714285
+     "n": 239,
+     "accuracy": "49.4%",
+     "coverage": "23.4%",
+     "risk [95% CI]": "3.6% [1.0%, 12.1%]",
+     "_risk": 0.03571428571428571,
+     "_cov": 0.23430962343096234
+    },
+    {
+     "task": "risk & complications",
+     "n": 188,
+     "accuracy": "54.3%",
+     "coverage": "16.5%",
+     "risk [95% CI]": "3.2% [0.6%, 16.2%]",
+     "_risk": 0.03225806451612903,
+     "_cov": 0.16489361702127658
     }
    ],
    "group_conditional": {
-    "coverage": 0.0,
-    "risk": null,
-    "groups": [
-     {
-      "group": "Anaesthesia",
-      "n cal": 17,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Anatomy",
-      "n cal": 117,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Biochemistry",
-      "n cal": 86,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Dental",
-      "n cal": 659,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "ENT",
-      "n cal": 26,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Forensic Medicine",
-      "n cal": 34,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Gynaecology & Obstetrics",
-      "n cal": 112,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Medicine",
-      "n cal": 148,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Microbiology",
-      "n cal": 61,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Ophthalmology",
-      "n cal": 29,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Orthopaedics",
-      "n cal": 10,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Pathology",
-      "n cal": 168,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Pediatrics",
-      "n cal": 117,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Pharmacology",
-      "n cal": 122,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Physiology",
-      "n cal": 86,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Psychiatry",
-      "n cal": 8,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "PubMedQA",
-      "n cal": 300,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Radiology",
-      "n cal": 34,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Skin",
-      "n cal": 8,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Social & Preventive Medicine",
-      "n cal": 64,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Surgery",
-      "n cal": 184,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "USMLE Step 1",
-      "n cal": 340,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "USMLE Step 2&3",
-      "n cal": 297,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Unknown",
-      "n cal": 1,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     }
-    ]
+    "0.1": {
+     "coverage": 0.0,
+     "risk": null,
+     "groups": [
+      {
+       "group": "Basic sciences",
+       "n cal": 289,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Dental",
+       "n cal": 659,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Medicine & allied",
+       "n cal": 333,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Para-clinical & public health",
+       "n cal": 449,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "PubMedQA",
+       "n cal": 300,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Surgery, O&G & allied",
+       "n cal": 361,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "USMLE Step 1",
+       "n cal": 340,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "USMLE Step 2&3",
+       "n cal": 297,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      }
+     ]
+    },
+    "0.2": {
+     "coverage": 0.05977542932628798,
+     "risk": 0.11602209944751381,
+     "groups": [
+      {
+       "group": "Basic sciences",
+       "n cal": 289,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Dental",
+       "n cal": 659,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Medicine & allied",
+       "n cal": 333,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Para-clinical & public health",
+       "n cal": 449,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "PubMedQA",
+       "n cal": 300,
+       "\u03c4_g": "0.253",
+       "test coverage": "60.3%",
+       "test risk [95% CI]": "11.6% [7.7%, 17.1%]",
+       "within \u03b1": "yes"
+      },
+      {
+       "group": "Surgery, O&G & allied",
+       "n cal": 361,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "USMLE Step 1",
+       "n cal": 340,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "USMLE Step 2&3",
+       "n cal": 297,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      }
+     ]
+    }
+   },
+   "stability": {
+    "0.05": {
+     "cov_median": 0.0,
+     "cov_lo": 0.0,
+     "cov_hi": 0.0,
+     "risk_median": 0.057356608478802994,
+     "risk_lo": 0.057356608478802994,
+     "risk_hi": 0.057356608478802994,
+     "keep_none": 49,
+     "kept_any": 1,
+     "over_alpha": 1
+    },
+    "0.1": {
+     "cov_median": 0.2335754374380984,
+     "cov_lo": 0.0,
+     "cov_hi": 0.25182403433476397,
+     "risk_median": 0.07103095475478327,
+     "risk_lo": 0.05179257293862136,
+     "risk_hi": 0.09377809354956457,
+     "keep_none": 6,
+     "kept_any": 44,
+     "over_alpha": 0
+    },
+    "0.2": {
+     "cov_median": 0.4496533509409046,
+     "cov_lo": 0.41414658303070323,
+     "cov_hi": 0.4766094420600859,
+     "risk_median": 0.17063198998792714,
+     "risk_lo": 0.13870608280254776,
+     "risk_hi": 0.19919863417744813,
+     "keep_none": 0,
+     "kept_any": 50,
+     "over_alpha": 2
+    }
    },
    "confident_wrong": {
     "n": 1165,
-    "kept_at_main_alpha": 40,
+    "kept_at_main_alpha": 48,
     "caught_by_disagreement": 770
    }
   },
@@ -656,28 +769,28 @@
       "errors_kept": 0
      },
      "0.1": {
-      "tau": 0.1322119950538174,
-      "cal_coverage": 0.2536327608982827,
-      "cal_risk": 0.07291666666666667,
+      "tau": 0.13276921184216217,
+      "cal_coverage": 0.24702774108322326,
+      "cal_risk": 0.07085561497326204,
       "n": 3028,
-      "kept": 741,
-      "coverage": 0.24471598414795245,
-      "risk": 0.08232118758434548,
-      "risk_lo": 0.06461920181971212,
-      "risk_hi": 0.10433161940187377,
-      "errors_kept": 61
+      "kept": 744,
+      "coverage": 0.24570673712021135,
+      "risk": 0.08333333333333333,
+      "risk_lo": 0.06554924306210795,
+      "risk_hi": 0.105398187516774,
+      "errors_kept": 62
      },
      "0.2": {
-      "tau": 0.34593011130781326,
-      "cal_coverage": 0.4986789960369881,
-      "cal_risk": 0.17483443708609273,
+      "tau": 0.33635574180224165,
+      "cal_coverage": 0.488441215323646,
+      "cal_risk": 0.1737660581473969,
       "n": 3028,
-      "kept": 1501,
-      "coverage": 0.49570673712021135,
-      "risk": 0.1658894070619587,
-      "risk_lo": 0.1479284446298144,
-      "risk_hi": 0.18555622246072853,
-      "errors_kept": 249
+      "kept": 1481,
+      "coverage": 0.4891017173051519,
+      "risk": 0.16340310600945307,
+      "risk_lo": 0.14544746146819298,
+      "risk_hi": 0.1831004455947557,
+      "errors_kept": 242
      }
     },
     "learned+second": {
@@ -694,28 +807,28 @@
       "errors_kept": 0
      },
      "0.1": {
-      "tau": 0.11234912032435884,
-      "cal_coverage": 0.26188903566710703,
-      "cal_risk": 0.07313997477931904,
+      "tau": 0.11596934825843903,
+      "cal_coverage": 0.2638705416116248,
+      "cal_risk": 0.07259073842302878,
       "n": 3028,
-      "kept": 760,
-      "coverage": 0.2509907529722589,
-      "risk": 0.07631578947368421,
-      "risk_lo": 0.0594976098435603,
-      "risk_hi": 0.0973956517960257,
-      "errors_kept": 58
+      "kept": 769,
+      "coverage": 0.2539630118890357,
+      "risk": 0.07802340702210664,
+      "risk_lo": 0.06109532889082952,
+      "risk_hi": 0.09914656284998777,
+      "errors_kept": 60
      },
      "0.2": {
-      "tau": 0.3248356779074672,
-      "cal_coverage": 0.4844782034346103,
-      "cal_risk": 0.1738241308793456,
+      "tau": 0.31726488835050354,
+      "cal_coverage": 0.48051519154557465,
+      "cal_risk": 0.1731958762886598,
       "n": 3028,
-      "kept": 1464,
-      "coverage": 0.48348745046235136,
-      "risk": 0.148224043715847,
-      "risk_lo": 0.13094372197763593,
-      "risk_hi": 0.16734568472673877,
-      "errors_kept": 217
+      "kept": 1456,
+      "coverage": 0.4808454425363276,
+      "risk": 0.1462912087912088,
+      "risk_lo": 0.12906939845332524,
+      "risk_hi": 0.16537460149845032,
+      "errors_kept": 213
      }
     }
    },
@@ -725,28 +838,102 @@
      "dataset": "medqa",
      "n": 636,
      "accuracy": "69.7%",
-     "coverage": "31.6%",
-     "risk [95% CI]": "8.5% [5.3%, 13.1%]",
-     "_risk": 0.0845771144278607,
-     "_cov": 0.3160377358490566
-    },
-    {
-     "dataset": "medmcqa",
-     "n": 2092,
-     "accuracy": "60.0%",
-     "coverage": "21.4%",
-     "risk [95% CI]": "7.8% [5.7%, 10.7%]",
-     "_risk": 0.078125,
-     "_cov": 0.21414913957934992
+     "coverage": "31.3%",
+     "risk [95% CI]": "8.5% [5.4%, 13.3%]",
+     "_risk": 0.08542713567839195,
+     "_cov": 0.3128930817610063
     },
     {
      "dataset": "pubmedqa",
      "n": 300,
      "accuracy": "76.0%",
-     "coverage": "37.0%",
-     "risk [95% CI]": "5.4% [2.5%, 11.3%]",
-     "_risk": 0.05405405405405406,
-     "_cov": 0.37
+     "coverage": "39.7%",
+     "risk [95% CI]": "7.6% [4.0%, 13.8%]",
+     "_risk": 0.07563025210084033,
+     "_cov": 0.39666666666666667
+    },
+    {
+     "dataset": "medmcqa",
+     "n": 2092,
+     "accuracy": "60.0%",
+     "coverage": "21.6%",
+     "risk [95% CI]": "7.5% [5.4%, 10.4%]",
+     "_risk": 0.07538802660753881,
+     "_cov": 0.2155831739961759
+    }
+   ],
+   "by_domain": [
+    {
+     "domain": "USMLE Step 2&3",
+     "n": 297,
+     "accuracy": "69.0%",
+     "coverage": "35.4%",
+     "risk [95% CI]": "13.3% [8.1%, 21.1%]",
+     "_risk": 0.13333333333333333,
+     "_cov": 0.35353535353535354
+    },
+    {
+     "domain": "Medicine & allied",
+     "n": 334,
+     "accuracy": "62.6%",
+     "coverage": "23.1%",
+     "risk [95% CI]": "11.7% [6.3%, 20.7%]",
+     "_risk": 0.11688311688311688,
+     "_cov": 0.23053892215568864
+    },
+    {
+     "domain": "Dental",
+     "n": 659,
+     "accuracy": "53.1%",
+     "coverage": "12.4%",
+     "risk [95% CI]": "8.5% [4.2%, 16.6%]",
+     "_risk": 0.08536585365853659,
+     "_cov": 0.1244309559939302
+    },
+    {
+     "domain": "PubMedQA",
+     "n": 300,
+     "accuracy": "76.0%",
+     "coverage": "39.7%",
+     "risk [95% CI]": "7.6% [4.0%, 13.8%]",
+     "_risk": 0.07563025210084033,
+     "_cov": 0.39666666666666667
+    },
+    {
+     "domain": "Para-clinical & public health",
+     "n": 449,
+     "accuracy": "65.7%",
+     "coverage": "31.0%",
+     "risk [95% CI]": "7.2% [4.0%, 12.7%]",
+     "_risk": 0.07194244604316546,
+     "_cov": 0.30957683741648107
+    },
+    {
+     "domain": "Surgery, O&G & allied",
+     "n": 363,
+     "accuracy": "59.0%",
+     "coverage": "19.6%",
+     "risk [95% CI]": "7.0% [3.0%, 15.4%]",
+     "_risk": 0.07042253521126761,
+     "_cov": 0.19559228650137742
+    },
+    {
+     "domain": "Basic sciences",
+     "n": 287,
+     "accuracy": "65.2%",
+     "coverage": "28.6%",
+     "risk [95% CI]": "3.7% [1.3%, 10.2%]",
+     "_risk": 0.036585365853658534,
+     "_cov": 0.2857142857142857
+    },
+    {
+     "domain": "USMLE Step 1",
+     "n": 339,
+     "accuracy": "70.2%",
+     "coverage": "27.7%",
+     "risk [95% CI]": "3.2% [1.1%, 9.0%]",
+     "_risk": 0.031914893617021274,
+     "_cov": 0.27728613569321536
     }
    ],
    "by_group": [
@@ -772,55 +959,46 @@
      "group": "USMLE Step 2&3",
      "n": 297,
      "accuracy": "69.0%",
-     "coverage": "35.7%",
-     "risk [95% CI]": "13.2% [8.0%, 21.0%]",
-     "_risk": 0.1320754716981132,
-     "_cov": 0.3569023569023569
+     "coverage": "35.4%",
+     "risk [95% CI]": "13.3% [8.1%, 21.1%]",
+     "_risk": 0.13333333333333333,
+     "_cov": 0.35353535353535354
     },
     {
      "group": "Social & Preventive Medicine",
      "n": 65,
      "accuracy": "55.4%",
-     "coverage": "26.2%",
-     "risk [95% CI]": "11.8% [3.3%, 34.3%]",
-     "_risk": 0.11764705882352941,
-     "_cov": 0.26153846153846155
+     "coverage": "24.6%",
+     "risk [95% CI]": "12.5% [3.5%, 36.0%]",
+     "_risk": 0.125,
+     "_cov": 0.24615384615384617
     },
     {
      "group": "Pediatrics",
      "n": 117,
      "accuracy": "61.5%",
-     "coverage": "22.2%",
-     "risk [95% CI]": "11.5% [4.0%, 29.0%]",
-     "_risk": 0.11538461538461539,
-     "_cov": 0.2222222222222222
-    },
-    {
-     "group": "Microbiology",
-     "n": 61,
-     "accuracy": "68.9%",
-     "coverage": "31.1%",
-     "risk [95% CI]": "10.5% [2.9%, 31.4%]",
-     "_risk": 0.10526315789473684,
-     "_cov": 0.3114754098360656
-    },
-    {
-     "group": "Dental",
-     "n": 659,
-     "accuracy": "53.1%",
-     "coverage": "11.4%",
-     "risk [95% CI]": "9.3% [4.6%, 18.0%]",
-     "_risk": 0.09333333333333334,
-     "_cov": 0.11380880121396054
+     "coverage": "25.6%",
+     "risk [95% CI]": "10.0% [3.5%, 25.6%]",
+     "_risk": 0.1,
+     "_cov": 0.2564102564102564
     },
     {
      "group": "Medicine",
      "n": 147,
      "accuracy": "63.9%",
-     "coverage": "22.4%",
-     "risk [95% CI]": "9.1% [3.1%, 23.6%]",
-     "_risk": 0.09090909090909091,
-     "_cov": 0.22448979591836735
+     "coverage": "23.1%",
+     "risk [95% CI]": "8.8% [3.0%, 23.0%]",
+     "_risk": 0.08823529411764706,
+     "_cov": 0.23129251700680273
+    },
+    {
+     "group": "Dental",
+     "n": 659,
+     "accuracy": "53.1%",
+     "coverage": "12.4%",
+     "risk [95% CI]": "8.5% [4.2%, 16.6%]",
+     "_risk": 0.08536585365853659,
+     "_cov": 0.1244309559939302
     },
     {
      "group": "Surgery",
@@ -830,6 +1008,15 @@
      "risk [95% CI]": "7.9% [2.7%, 20.8%]",
      "_risk": 0.07894736842105263,
      "_cov": 0.20540540540540542
+    },
+    {
+     "group": "PubMedQA",
+     "n": 300,
+     "accuracy": "76.0%",
+     "coverage": "39.7%",
+     "risk [95% CI]": "7.6% [4.0%, 13.8%]",
+     "_risk": 0.07563025210084033,
+     "_cov": 0.39666666666666667
     },
     {
      "group": "Pharmacology",
@@ -844,10 +1031,10 @@
      "group": "Pathology",
      "n": 169,
      "accuracy": "69.2%",
-     "coverage": "28.4%",
-     "risk [95% CI]": "6.2% [2.1%, 16.8%]",
-     "_risk": 0.0625,
-     "_cov": 0.28402366863905326
+     "coverage": "27.2%",
+     "risk [95% CI]": "6.5% [2.2%, 17.5%]",
+     "_risk": 0.06521739130434782,
+     "_cov": 0.27218934911242604
     },
     {
      "group": "Biochemistry",
@@ -859,58 +1046,58 @@
      "_cov": 0.4
     },
     {
-     "group": "PubMedQA",
-     "n": 300,
-     "accuracy": "76.0%",
-     "coverage": "37.0%",
-     "risk [95% CI]": "5.4% [2.5%, 11.3%]",
-     "_risk": 0.05405405405405406,
-     "_cov": 0.37
+     "group": "Microbiology",
+     "n": 61,
+     "accuracy": "68.9%",
+     "coverage": "29.5%",
+     "risk [95% CI]": "5.6% [1.0%, 25.8%]",
+     "_risk": 0.05555555555555555,
+     "_cov": 0.29508196721311475
     },
     {
      "group": "Anatomy",
      "n": 117,
      "accuracy": "57.3%",
-     "coverage": "20.5%",
-     "risk [95% CI]": "4.2% [0.7%, 20.2%]",
-     "_risk": 0.041666666666666664,
-     "_cov": 0.20512820512820512
+     "coverage": "19.7%",
+     "risk [95% CI]": "4.3% [0.8%, 21.0%]",
+     "_risk": 0.043478260869565216,
+     "_cov": 0.19658119658119658
     },
     {
      "group": "Gynaecology & Obstetrics",
      "n": 112,
      "accuracy": "62.5%",
-     "coverage": "22.3%",
-     "risk [95% CI]": "4.0% [0.7%, 19.5%]",
-     "_risk": 0.04,
-     "_cov": 0.22321428571428573
+     "coverage": "20.5%",
+     "risk [95% CI]": "4.3% [0.8%, 21.0%]",
+     "_risk": 0.043478260869565216,
+     "_cov": 0.20535714285714285
     },
     {
      "group": "USMLE Step 1",
      "n": 339,
      "accuracy": "70.2%",
-     "coverage": "28.0%",
-     "risk [95% CI]": "3.2% [1.1%, 8.9%]",
-     "_risk": 0.031578947368421054,
-     "_cov": 0.28023598820059
+     "coverage": "27.7%",
+     "risk [95% CI]": "3.2% [1.1%, 9.0%]",
+     "_risk": 0.031914893617021274,
+     "_cov": 0.27728613569321536
     },
     {
      "group": "Forensic Medicine",
      "n": 33,
      "accuracy": "48.5%",
-     "coverage": "15.2%",
-     "risk [95% CI]": "0.0% [0.0%, 43.4%]",
+     "coverage": "12.1%",
+     "risk [95% CI]": "0.0% [0.0%, 49.0%]",
      "_risk": 0.0,
-     "_cov": 0.15151515151515152
+     "_cov": 0.12121212121212122
     },
     {
      "group": "Anaesthesia",
      "n": 17,
      "accuracy": "47.1%",
-     "coverage": "17.6%",
-     "risk [95% CI]": "0.0% [0.0%, 56.2%]",
+     "coverage": "5.9%",
+     "risk [95% CI]": "0.0% [0.0%, 79.3%]",
      "_risk": 0.0,
-     "_cov": 0.17647058823529413
+     "_cov": 0.058823529411764705
     },
     {
      "group": "ENT",
@@ -925,10 +1112,10 @@
      "group": "Physiology",
      "n": 85,
      "accuracy": "65.9%",
-     "coverage": "28.2%",
-     "risk [95% CI]": "0.0% [0.0%, 13.8%]",
+     "coverage": "29.4%",
+     "risk [95% CI]": "0.0% [0.0%, 13.3%]",
      "_risk": 0.0,
-     "_cov": 0.2823529411764706
+     "_cov": 0.29411764705882354
     },
     {
      "group": "Orthopaedics",
@@ -969,228 +1156,267 @@
    ],
    "by_task": [
     {
-     "task": "management",
-     "n": 189,
-     "accuracy": "66.7%",
-     "coverage": "32.3%",
-     "risk [95% CI]": "9.8% [4.6%, 19.8%]",
-     "_risk": 0.09836065573770492,
-     "_cov": 0.32275132275132273
+     "task": "statistics",
+     "n": 50,
+     "accuracy": "70.0%",
+     "coverage": "32.0%",
+     "risk [95% CI]": "12.5% [3.5%, 36.0%]",
+     "_risk": 0.125,
+     "_cov": 0.32
     },
     {
-     "task": "other",
-     "n": 2379,
-     "accuracy": "61.9%",
-     "coverage": "22.7%",
-     "risk [95% CI]": "7.6% [5.7%, 10.2%]",
-     "_risk": 0.07606679035250463,
-     "_cov": 0.2265657839428331
+     "task": "management",
+     "n": 239,
+     "accuracy": "68.2%",
+     "coverage": "30.5%",
+     "risk [95% CI]": "11.0% [5.7%, 20.2%]",
+     "_risk": 0.1095890410958904,
+     "_cov": 0.3054393305439331
+    },
+    {
+     "task": "risk & complications",
+     "n": 188,
+     "accuracy": "62.8%",
+     "coverage": "19.7%",
+     "risk [95% CI]": "10.8% [4.3%, 24.7%]",
+     "_risk": 0.10810810810810811,
+     "_cov": 0.19680851063829788
+    },
+    {
+     "task": "anatomy & localisation",
+     "n": 148,
+     "accuracy": "62.2%",
+     "coverage": "20.3%",
+     "risk [95% CI]": "10.0% [3.5%, 25.6%]",
+     "_risk": 0.1,
+     "_cov": 0.20270270270270271
     },
     {
      "task": "diagnosis",
-     "n": 150,
-     "accuracy": "80.0%",
-     "coverage": "44.0%",
-     "risk [95% CI]": "7.6% [3.3%, 16.5%]",
-     "_risk": 0.07575757575757576,
-     "_cov": 0.44
+     "n": 260,
+     "accuracy": "72.3%",
+     "coverage": "37.3%",
+     "risk [95% CI]": "9.3% [5.0%, 16.7%]",
+     "_risk": 0.09278350515463918,
+     "_cov": 0.3730769230769231
+    },
+    {
+     "task": "research",
+     "n": 300,
+     "accuracy": "76.0%",
+     "coverage": "39.7%",
+     "risk [95% CI]": "7.6% [4.0%, 13.8%]",
+     "_risk": 0.07563025210084033,
+     "_cov": 0.39666666666666667
+    },
+    {
+     "task": "recall",
+     "n": 1468,
+     "accuracy": "57.9%",
+     "coverage": "19.2%",
+     "risk [95% CI]": "7.1% [4.6%, 10.7%]",
+     "_risk": 0.07092198581560284,
+     "_cov": 0.19209809264305178
     },
     {
      "task": "mechanism",
-     "n": 210,
-     "accuracy": "66.2%",
-     "coverage": "29.0%",
-     "risk [95% CI]": "6.6% [2.6%, 15.7%]",
-     "_risk": 0.06557377049180328,
-     "_cov": 0.2904761904761905
+     "n": 239,
+     "accuracy": "67.4%",
+     "coverage": "28.5%",
+     "risk [95% CI]": "4.4% [1.5%, 12.2%]",
+     "_risk": 0.04411764705882353,
+     "_cov": 0.28451882845188287
     },
     {
      "task": "pharmacology",
-     "n": 100,
-     "accuracy": "69.0%",
-     "coverage": "33.0%",
-     "risk [95% CI]": "6.1% [1.7%, 19.6%]",
-     "_risk": 0.06060606060606061,
-     "_cov": 0.33
+     "n": 136,
+     "accuracy": "66.9%",
+     "coverage": "34.6%",
+     "risk [95% CI]": "4.3% [1.2%, 14.2%]",
+     "_risk": 0.0425531914893617,
+     "_cov": 0.34558823529411764
     }
    ],
    "group_conditional": {
-    "coverage": 0.0,
-    "risk": null,
-    "groups": [
-     {
-      "group": "Anaesthesia",
-      "n cal": 17,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Anatomy",
-      "n cal": 117,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Biochemistry",
-      "n cal": 86,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Dental",
-      "n cal": 659,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "ENT",
-      "n cal": 26,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Forensic Medicine",
-      "n cal": 34,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Gynaecology & Obstetrics",
-      "n cal": 112,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Medicine",
-      "n cal": 148,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Microbiology",
-      "n cal": 61,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Ophthalmology",
-      "n cal": 29,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Orthopaedics",
-      "n cal": 10,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Pathology",
-      "n cal": 168,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Pediatrics",
-      "n cal": 117,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Pharmacology",
-      "n cal": 122,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Physiology",
-      "n cal": 86,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Psychiatry",
-      "n cal": 8,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "PubMedQA",
-      "n cal": 300,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Radiology",
-      "n cal": 34,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Skin",
-      "n cal": 8,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Social & Preventive Medicine",
-      "n cal": 64,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Surgery",
-      "n cal": 184,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "USMLE Step 1",
-      "n cal": 340,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "USMLE Step 2&3",
-      "n cal": 297,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     },
-     {
-      "group": "Unknown",
-      "n cal": 1,
-      "\u03c4_g": "keep none",
-      "test coverage": "0.0%",
-      "test risk": "\u2013"
-     }
-    ]
+    "0.1": {
+     "coverage": 0.0,
+     "risk": null,
+     "groups": [
+      {
+       "group": "Basic sciences",
+       "n cal": 289,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Dental",
+       "n cal": 659,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Medicine & allied",
+       "n cal": 333,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Para-clinical & public health",
+       "n cal": 449,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "PubMedQA",
+       "n cal": 300,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Surgery, O&G & allied",
+       "n cal": 361,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "USMLE Step 1",
+       "n cal": 340,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "USMLE Step 2&3",
+       "n cal": 297,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      }
+     ]
+    },
+    "0.2": {
+     "coverage": 0.09973579920739763,
+     "risk": 0.1357615894039735,
+     "groups": [
+      {
+       "group": "Basic sciences",
+       "n cal": 289,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Dental",
+       "n cal": 659,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Medicine & allied",
+       "n cal": 333,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "Para-clinical & public health",
+       "n cal": 449,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "PubMedQA",
+       "n cal": 300,
+       "\u03c4_g": "0.182",
+       "test coverage": "54.3%",
+       "test risk [95% CI]": "10.4% [6.6%, 16.1%]",
+       "within \u03b1": "yes"
+      },
+      {
+       "group": "Surgery, O&G & allied",
+       "n cal": 361,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "USMLE Step 1",
+       "n cal": 340,
+       "\u03c4_g": "keep none",
+       "test coverage": "0.0%",
+       "test risk [95% CI]": "\u2013 [\u2013, \u2013]",
+       "within \u03b1": "\u2013"
+      },
+      {
+       "group": "USMLE Step 2&3",
+       "n cal": 297,
+       "\u03c4_g": "0.199",
+       "test coverage": "46.8%",
+       "test risk [95% CI]": "17.3% [11.9%, 24.4%]",
+       "within \u03b1": "yes"
+      }
+     ]
+    }
+   },
+   "stability": {
+    "0.05": {
+     "cov_median": 0.0,
+     "cov_lo": 0.0,
+     "cov_hi": 0.0,
+     "risk_median": 0.05689277899343545,
+     "risk_lo": 0.05689277899343545,
+     "risk_hi": 0.05689277899343545,
+     "keep_none": 49,
+     "kept_any": 1,
+     "over_alpha": 1
+    },
+    "0.1": {
+     "cov_median": 0.24711125784087157,
+     "cov_lo": 0.0,
+     "cov_hi": 0.28391383294816774,
+     "risk_median": 0.07114624505928854,
+     "risk_lo": 0.054430403065359956,
+     "risk_hi": 0.09135617542795742,
+     "keep_none": 5,
+     "kept_any": 45,
+     "over_alpha": 0
+    },
+    "0.2": {
+     "cov_median": 0.5033014196104325,
+     "cov_lo": 0.4826427863981512,
+     "cov_hi": 0.5212198745460548,
+     "risk_median": 0.17149508581851863,
+     "risk_lo": 0.14957533859470123,
+     "risk_hi": 0.18703527337285905,
+     "keep_none": 0,
+     "kept_any": 50,
+     "over_alpha": 0
+    }
    },
    "confident_wrong": {
     "n": 81,
-    "kept_at_main_alpha": 39,
+    "kept_at_main_alpha": 41,
     "caught_by_disagreement": 26
    }
   }

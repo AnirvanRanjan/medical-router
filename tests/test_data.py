@@ -40,7 +40,11 @@ def test_task_tags_and_flags():
     assert tag_task("Which is the most appropriate next step in management?") == "management"
     assert tag_task("What is the mechanism of action of the drug most likely given?") == "pharmacology"
     assert tag_task("Which of the following is the most likely cause of his symptoms?") == "mechanism"
-    assert tag_task("Name the bone.") == "other"
+    assert tag_task("Serum is:") == "recall"
+    assert tag_task("A 40-year-old man has a femur fracture. Which of the following nerves is most likely injured?") \
+        == "anatomy & localisation"      # the question sentence decides, not the vignette
+    assert tag_task("The drug was stopped. What is the sensitivity of this test?") == "statistics"
+    assert tag_task("Cherry red spot is seen in:") == "risk & complications"
     assert flags("All of the following are true EXCEPT:")["negated"]
     assert flags("Which is NOT a feature?")["negated"] and not flags("Which is not rare?")["negated"]
     assert flags("She was given 500 mg of paracetamol")["numeric"]

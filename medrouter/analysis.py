@@ -13,6 +13,7 @@ from medrouter.signals import ece, paired
 
 ALPHAS = (0.05, 0.10, 0.20)
 MAIN_ALPHA = 0.10
+GROUP_ALPHAS = (0.10, 0.20)
 CONFIDENT = 0.9
 
 
@@ -49,8 +50,37 @@ def model_summary(table, sigs) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def stability(s_tr, w_tr, s_pool, w_pool, strata, alphas, R: int = 100, M: int = 50, grid_n: int = 400,
+              seed: int = 0) -> dict:
+    """Re-split the pooled cal+test questions in half R times (stratified), certify on one half, read
+    the other. The router and its train-split grid stay fixed: only the luck of the split varies."""
+    rng = np.random.default_rng(seed)
+    s_pool, w_pool, strata = np.asarray(s_pool, float), np.asarray(w_pool, float), np.asarray(strata)
+    groups = [np.flatnonzero(strata == g) for g in np.unique(strata)]
+    out = {}
+    grids = {a: risk.threshold_grid(s_tr, grid_n, risk.start_from_train(s_tr, w_tr, a)) for a in alphas}
+    runs = {a: [] for a in alphas}
+    for _ in range(R):
+        cal = np.zeros(len(s_pool), bool)
+        for idx in groups:
+            cal[rng.permutation(idx)[: len(idx) // 2]] = True
+        for a in alphas:
+            c = risk.certify(s_pool[cal], w_pool[cal], grids[a], a, 0.05, M)
+            runs[a].append(risk.evaluate(s_pool[~cal], w_pool[~cal], c.tau))
+    for a, evs in runs.items():
+        cov = np.array([e["coverage"] for e in evs])
+        r = np.array([e["risk"] for e in evs])
+        kept = ~np.isnan(r)
+        q = (lambda x, p: float(np.quantile(x, p)) if len(x) else float("nan"))
+        out[str(a)] = {"cov_median": q(cov, .5), "cov_lo": q(cov, .025), "cov_hi": q(cov, .975),
+                       "risk_median": q(r[kept], .5), "risk_lo": q(r[kept], .025), "risk_hi": q(r[kept], .975),
+                       "keep_none": int((~kept).sum()), "kept_any": int(kept.sum()),
+                       "over_alpha": int((r[kept] > a).sum())}
+    return out
+
+
 def run(table: pd.DataFrame, sigs: dict[str, pd.DataFrame], out_dir: Path, M: int = 50, grid_n: int = 400,
-        make_figures: bool = True) -> dict:
+        make_figures: bool = True, R: int = 50) -> dict:
     out_dir = Path(out_dir)
     (out_dir / "figs").mkdir(parents=True, exist_ok=True)
     results: dict = {"models": list(sigs), "alphas": list(ALPHAS), "main_alpha": MAIN_ALPHA, "by_model": {}}
@@ -117,7 +147,7 @@ def run(table: pd.DataFrame, sigs: dict[str, pd.DataFrame], out_dir: Path, M: in
         md += [f"## 3. Where does one global guarantee break? (`{answering}`, router `{best}`, α = {_pct(MAIN_ALPHA, 0)})",
                "", "The global τ\\* keeps overall risk under α. Read by group, some specialties and question types "
                "sit above it.", ""]
-        for col, title in (("dataset", "By dataset"), ("group", "By specialty / USMLE step"),
+        for col, title in (("dataset", "By dataset"), ("domain", "By merged group"), ("group", "By specialty / USMLE step"),
                            ("task", "By what the question asks")):
             t = by(col, te, tau)
             res[f"by_{col}"] = t.drop(columns=[""]).to_dict("records")
@@ -127,32 +157,57 @@ def run(table: pd.DataFrame, sigs: dict[str, pd.DataFrame], out_dir: Path, M: in
             md += [f"*{flag}:* " + "; ".join(f"{r[flag]} → coverage {r['coverage']}, risk {r['risk [95% CI]']}"
                                              for r in t.to_dict("records")), ""]
 
-        # group-conditional certificates
+        # group-conditional certificates, on the merged domains (the 24 specialties are too small)
         w_tr = 1 - tr["correct"].to_numpy()
-        grids = {"*": risk.threshold_grid(s_tr, grid_n, risk.start_from_train(s_tr, w_tr, MAIN_ALPHA))}
-        for g in cal["group"].unique():                   # each group starts from its own train questions
-            m = (tr["group"] == g).to_numpy()
-            if m.sum() >= 50:
-                grids[g] = risk.threshold_grid(s_tr[m], grid_n, risk.start_from_train(s_tr[m], w_tr[m], MAIN_ALPHA))
-        gc = risk.certify_by_group(s_cal, 1 - cal["correct"].to_numpy(), cal["group"].to_numpy(), grids,
-                                   MAIN_ALPHA, 0.05, M, simultaneous=True)
-        g_rows, kept_total, err_total = [], 0, 0
-        for g, c in gc.items():
-            x = te[te["group"] == g]
-            ev = risk.evaluate(x["score"], 1 - x["correct"].to_numpy(), c.tau)
-            kept_total += ev["kept"]
-            err_total += ev["errors_kept"]
-            g_rows.append({"group": g, "n cal": c.n_cal, "τ_g": f"{c.tau:.3f}" if np.isfinite(c.tau) else "keep none",
-                           "test coverage": _pct(ev["coverage"]), "test risk": _pct(ev["risk"])})
-        overall_cov = kept_total / max(1, len(te))
-        res["group_conditional"] = {"coverage": overall_cov, "risk": err_total / kept_total if kept_total else None,
-                                    "groups": g_rows}
+        res["group_conditional"] = {}
         md += ["### Group-conditional guarantee", "",
-               f"Each group certified on its own calibration questions, at δ/{len(gc)} so all hold together. Overall "
-               f"test coverage {_pct(overall_cov)} (vs {_pct(res['routers'][best][str(MAIN_ALPHA)]['coverage'])} with one "
-               f"global τ\\*), risk {_pct(err_total / kept_total) if kept_total else '–'}. Groups with too few "
-               "calibration questions certify nothing and escalate everything.", "",
-               _md(pd.DataFrame(g_rows)), ""]
+               "Each merged group (`domain`: specialties merged by curriculum phase, see `medrouter/data.py`) is "
+               "certified on its own calibration questions, at δ/G so all groups hold together. A group whose "
+               "evidence is too thin keeps nothing and escalates everything.", ""]
+        for a in GROUP_ALPHAS:
+            grids = {"*": risk.threshold_grid(s_tr, grid_n, risk.start_from_train(s_tr, w_tr, a))}
+            for g in cal["domain"].unique():                  # each group starts from its own train questions
+                m = (tr["domain"] == g).to_numpy()
+                if m.sum() >= 50:
+                    grids[g] = risk.threshold_grid(s_tr[m], grid_n, risk.start_from_train(s_tr[m], w_tr[m], a))
+            gc = risk.certify_by_group(s_cal, 1 - cal["correct"].to_numpy(), cal["domain"].to_numpy(), grids,
+                                       a, 0.05, M, simultaneous=True)
+            g_rows, kept_total, err_total = [], 0, 0
+            for g, c in gc.items():
+                x = te[te["domain"] == g]
+                ev = risk.evaluate(x["score"], 1 - x["correct"].to_numpy(), c.tau)
+                kept_total += ev["kept"]
+                err_total += ev["errors_kept"]
+                g_rows.append({"group": g, "n cal": c.n_cal, "τ_g": f"{c.tau:.3f}" if np.isfinite(c.tau) else "keep none",
+                               "test coverage": _pct(ev["coverage"]),
+                               "test risk [95% CI]": f"{_pct(ev['risk'])} [{_pct(ev['risk_lo'])}, {_pct(ev['risk_hi'])}]",
+                               "within α": "–" if np.isnan(ev["risk"]) else ("yes" if ev["risk"] <= a else "**no**")})
+            g_cov = kept_total / max(1, len(te))
+            res["group_conditional"][str(a)] = {"coverage": g_cov, "risk": err_total / kept_total if kept_total else None,
+                                                "groups": g_rows}
+            glob_ = res["routers"][best][str(a)]["coverage"]
+            md += [f"**α = {_pct(a, 0)}**, δ/{len(gc)}: overall test coverage {_pct(g_cov)} (one global τ\\*: "
+                   f"{_pct(glob_)}), risk {_pct(err_total / kept_total) if kept_total else '–'}.", "",
+                   _md(pd.DataFrame(g_rows)), ""]
+
+        # how much do the certified numbers move with the luck of the cal/test split?
+        stab = stability(s_tr, w_tr, np.concatenate([s_cal, s_te]),
+                         1 - np.concatenate([cal["correct"].to_numpy(), te["correct"].to_numpy()]),
+                         np.concatenate([cal["dataset"].to_numpy(), te["dataset"].to_numpy()]),
+                         ALPHAS, R=R, M=M, grid_n=grid_n)
+        res["stability"] = stab
+        md += [f"### How stable is the certificate? (`{best}`, {R} random cal/test re-splits)", "",
+               "The calibration and test questions are pooled and split in half again at random (by dataset), "
+               "the threshold re-certified on the new cal half and read on the new test half. The spread is how much "
+               "the headline numbers owe to the one split above. *Test risk over α* counts re-splits where the "
+               "observed test risk exceeded α; some is expected from test-sample noise even when the guarantee holds.", "",
+               _md(pd.DataFrame([{"α": _pct(float(a), 0), "coverage: median [2.5%, 97.5%]":
+                                  f"{_pct(v['cov_median'])} [{_pct(v['cov_lo'])}, {_pct(v['cov_hi'])}]",
+                                  "keeps nothing": f"{v['keep_none']}/{R}",
+                                  "test risk: median [2.5%, 97.5%]":
+                                  f"{_pct(v['risk_median'])} [{_pct(v['risk_lo'])}, {_pct(v['risk_hi'])}]",
+                                  "test risk over α": f"{v['over_alpha']}/{v['kept_any']}"}
+                                 for a, v in stab.items()])), ""]
 
         # confident-wrong
         cw = te[(te["p_chosen"] >= CONFIDENT) & (te["correct"] == 0)]
