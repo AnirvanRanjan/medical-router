@@ -1,7 +1,7 @@
 # Which medical questions are too risky for a small language model?
 
 *Draft write-up. Numbers come from `notes/risk_report.md` (bf16 GPU run) and `notes/precision.md`
-(4-bit pilot vs bf16). Items marked **[TODO]** wait on the 4-bit vs bf16 table.*
+(4-bit pilot vs bf16).*
 
 ## Summary
 
@@ -20,7 +20,8 @@ Main findings:
 
 1. **The medical model is the dangerous one.** MedGemma is less accurate than Qwen (54.8% vs 63.2%) and
    far worse calibrated (ECE 0.42 vs 0.08): 87% of its errors are given with ≥ 90% confidence. On its own
-   confidence, no threshold can be certified at any α.
+   confidence, no threshold can be certified at any α. It is just as overconfident in a 4-bit laptop
+   build, so this is the model, not the quantisation.
 2. **A second model rescues it.** Adding Qwen's signals and whether the two models agree lets MedGemma
    answer 22.9% of test questions locally at α = 10% (observed risk 6.9%). Qwen disagrees with two
    thirds of MedGemma's confidently wrong answers.
@@ -178,17 +179,26 @@ or a less brittle way to search the thresholds.
 
 ### 4.7 4-bit (laptop) vs bf16 (GPU)
 
-On the same 180 pilot questions:
+On the same 180 pilot questions (60 per dataset), 4-bit MLX builds on a MacBook vs bf16 on the GPU:
 
-| Model | Accuracy 4-bit → bf16 | Same answer |
-|---|---|---|
-| MedGemma | 60.6% → 61.7% | 88.9% |
-| Qwen | 66.1% → 71.1% | 82.2% |
+| Model | Accuracy 4-bit → bf16 | Same answer | Right → wrong / wrong → right | McNemar p | Mean confidence 4-bit / bf16 | ECE 4-bit / bf16 |
+|---|---|---|---|---|---|---|
+| MedGemma | 60.6% → 61.7% | 88.9% | 7 / 9 | 0.80 | 0.95 / 0.97 | 0.35 / 0.35 |
+| Qwen | 66.1% → 71.1% | 82.2% | 6 / 15 | 0.08 | 0.75 / 0.76 | 0.13 / 0.09 |
 
-About one answer in six changes between the 4-bit laptop build and the bf16 weights, so all numbers
-above are for bf16 and should not be carried over to quantised deployments without re-certifying.
-**[TODO: McNemar p-value for Qwen's 5-point gap, and whether MedGemma is equally overconfident at 4-bit
-(conf and ECE columns of `notes/precision.md`).]**
+Three things follow:
+
+- **MedGemma's overconfidence is the model, not the quantisation.** It is just as overconfident at
+  both precisions (mean confidence 0.95–0.97, ECE 0.35 at both), while being right only about 61% of
+  the time.
+- **4-bit probably costs Qwen accuracy, but 180 questions cannot prove it.** bf16 fixed 15 of its 4-bit
+  errors and introduced 6 new ones (5 points net, p = 0.08). The loss is largest on MedMCQA (58% → 68%).
+- **About one answer in six changes** between the two builds. All numbers in this write-up are for
+  bf16, and a certificate made for one build should not be carried over to the other without
+  re-certifying on that build's own scores.
+
+Both builds put all of their next-token probability on the option letters (median letter mass 1.00 in
+the 4-bit pilot), so reading the answer from the letter probabilities is valid.
 
 ## 5. Limitations
 
