@@ -1,0 +1,87 @@
+\documentclass{article}
+\usepackage{iclr2027_conference,times}
+\input{math_commands.tex}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage[font=small]{caption}
+\usepackage{xcolor}
+
+% =====================================================================================================
+% TINY PAPER SKELETON. Every sentence of the text must be written by you: the ICLR Tiny Papers track
+% does not permit AI-generated content. The bracketed notes say what each part should do and how
+% long it can be; delete them as you write. Numbers to draw on: FACTS.md (all checked against the
+% analysis). Swap in the workshop's own style file when you pick the workshop, and check its page
+% limit (usually 2 pages of main text, references unlimited).
+% =====================================================================================================
+
+\title{[Your title: one claim, under 12 words]}
+\author{Anonymous authors\\Paper under double-blind review}
+
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\todo{~90 words. One sentence each: the problem (small models run locally but are often wrong); the
+question (which questions can a 4B model answer with a guaranteed error rate); what you did (two models,
+three benchmarks, certified threshold); the main finding (the medical model certifies nothing alone,
+a second model rescues it); one more finding (management questions above $\alpha$).}
+\end{abstract}
+
+\section{Introduction}
+\todo{~150 words. Why local small models matter in health; why average accuracy is the wrong target when
+errors are asymmetric; the risk-first question; your 2--3 findings as a short list. Cite routing work
+(Ding 2024, Ong 2024) and selective classification (Geifman 2017).}
+
+\section{Method}
+\todo{~200 words. Data in one sentence (FACTS.md, Data). Scoring: one forward pass, letter
+probabilities. The three routers in one sentence each. The certificate: H0, betting test
+(Waudby-Smith \& Ramdas 2024), Learn-then-Test (Angelopoulos et al. 2021), what the guarantee says.}
+
+\section{Results}
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{MedGemma-4B} & \multicolumn{2}{c}{Qwen3.5-4B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Accuracy / ECE & \multicolumn{2}{c}{54.8\% / 0.422} & \multicolumn{2}{c}{63.2\% / 0.084} \\
+Errors made with confidence $\ge 0.9$ & \multicolumn{2}{c}{86.8\%} & \multicolumn{2}{c}{7.2\%} \\
+\midrule
+Router & $\alpha = 10\%$ & $\alpha = 20\%$ & $\alpha = 10\%$ & $\alpha = 20\%$ \\
+\midrule
+confidence & -- & -- & 25.1\% (7.5\%) & 51.8\% (16.7\%) \\
+learned & -- & 14.4\% (17.0\%) & 24.6\% (8.3\%) & 48.9\% (16.3\%) \\
+learned + second & 22.9\% (6.9\%) & 41.5\% (14.0\%) & 25.4\% (7.8\%) & 48.1\% (14.6\%) \\
+\bottomrule
+\end{tabular}}
+\caption{\todo{Your caption: say what coverage and the bracketed risk are, and what ``--'' means.}}
+\label{tab:main}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figs/risk_coverage.pdf}
+\caption{\todo{Your caption: what the axes are, what the dots mark, the one thing to notice.}}
+\label{fig:rc}
+\end{figure}
+
+\todo{~250 words, three short paragraphs, each opening with its finding in bold.
+(1) The medical model is the riskier one: accuracy, ECE, confident errors; nothing certifies on its own
+signals. (2) A second model rescues it: 0 to 22.9\%; agreement numbers. (3) One global guarantee hides
+weak spots: management questions; per-group certificate keeps nothing at $\alpha = 10\%$.}
+
+\section{Limitations}
+\todo{~60 words. Exam questions, not patients; possible training-data contamination; two small models,
+no large model; certificate brittle at $\alpha = 10\%$ (5--6 of 50 re-splits keep nothing).}
+
+\bibliography{refs}
+\bibliographystyle{iclr2027_conference}
+
+\end{document}
