@@ -72,6 +72,10 @@ python3 scripts/03_score.py --model medgemma-4b
 python3 scripts/04_analyse.py           # notes/risk_report.md, notes/results.json, notes/figs/
 ```
 
+**Faster: an NVIDIA GPU.** `bash gpu/pack.sh` makes one file with the code and the question table;
+on the GPU machine `tar xzf medical-router-gpu.tar.gz && cd medical-router && bash gpu/run.sh` scores
+both models in bf16 in minutes and packs the results to bring back (`gpu/README.md`).
+
 No Mac? Everything except step 3 runs anywhere, and the whole pipeline can be checked with fake
 models:
 

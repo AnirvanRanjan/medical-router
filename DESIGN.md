@@ -46,6 +46,11 @@ project's Track B). No generation, no sampling, so every number is deterministic
 * MedGemma-4B (`mlx-community/medgemma-4b-it-4bit`), Google's medical Gemma 3 model. Gated: accept
   the Health AI Developer Foundations terms on Hugging Face first.
 
+The scoring can also run on an NVIDIA GPU with the original bf16 weights (`Qwen/Qwen3.5-4B`,
+`google/medgemma-4b-it`) through transformers: same prompt, same chat template, same letter read-out
+(`HFScorer`, `gpu/`). Results state which precision they come from; the two are never mixed, and the
+Mac pilot gives a 4-bit vs bf16 check on the same questions.
+
 Per model and question: chosen letter, `p_chosen`, `margin` (lead over the runner-up), `entropy` over
 the options. Across the two models: `agree`, and the other model's probability for this model's
 answer.

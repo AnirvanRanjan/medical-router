@@ -5,8 +5,11 @@ question on an M1/M2). Results are cached in SQLite keyed by (model, prompt), so
 stopped and resumed, and re-running with the same prompt costs nothing.
 
 Backends:
-    MLXScorer   Apple Silicon. Loads with mlx-lm; falls back to mlx-vlm for multimodal checkpoints
-                such as MedGemma (`mlx-community/medgemma-4b-it-4bit` was converted with mlx-vlm).
+    MLXScorer   Apple Silicon, 4-bit MLX builds. Loads with mlx-lm; falls back to mlx-vlm for
+                multimodal checkpoints.
+    HFScorer    NVIDIA GPU (or CPU), the original bf16 weights through Hugging Face transformers.
+                Same prompt, same chat template, same letter read-out. ~11k questions take minutes
+                on an H100 instead of hours on a laptop.
     FakeScorer  No model; for tests and for checking the pipeline anywhere.
 """
 from __future__ import annotations
@@ -51,6 +54,78 @@ class ScoreCache:
         self.db.execute("INSERT OR REPLACE INTO scores VALUES (?, ?, ?, ?)",
                         (self.key(model, prompt), model, json.dumps(logprobs), ms))
         self.db.commit()
+
+
+HF_MODELS = {
+    "qwen3.5-4b": "Qwen/Qwen3.5-4B",
+    "medgemma-4b": "google/medgemma-4b-it",     # gated: accept the Health AI Developer Foundations terms
+}
+
+
+def letter_logprobs(logp, encode, letters) -> dict[str, float]:
+    """Read option letters off a full-vocabulary log-softmax: max over "A" and " A" spellings."""
+    out = {}
+    for L in letters:
+        cands = [encode(L), encode(" " + L)]
+        out[L] = float(max(float(logp[c[-1]]) for c in cands if c))
+    return out
+
+
+class HFScorer:
+    """Option-letter log-probabilities from Hugging Face transformers, one forward pass per question.
+
+    bf16 on a GPU. No padding or batching, so the numbers do not depend on what else is in a batch;
+    only the last position's logits are computed (`logits_to_keep=1`) when the model supports it."""
+
+    def __init__(self, name: str, path: str | None = None, device: str | None = None, dtype: str = "bfloat16"):
+        self.name = name
+        self.path = path or HF_MODELS[name]
+        self.device = device
+        self.dtype = dtype
+        self._model = None
+        self._tok = None
+        self.backend = None
+
+    def _load(self):
+        if self._model is not None:
+            return
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        self.device = self.device or ("cuda" if torch.cuda.is_available() else "cpu")
+        dtype = getattr(torch, self.dtype)
+        self._tok = AutoTokenizer.from_pretrained(self.path)
+        try:
+            self._model = AutoModelForCausalLM.from_pretrained(self.path, dtype=dtype)
+        except (ValueError, KeyError):              # multimodal checkpoints (MedGemma = Gemma 3 + vision)
+            from transformers import AutoModelForImageTextToText
+            self._model = AutoModelForImageTextToText.from_pretrained(self.path, dtype=dtype)
+        self._model.to(self.device).eval()
+        self.backend = f"transformers-{self.dtype}-{self.device}"
+
+    def _format(self, prompt: str) -> str:
+        messages = [{"role": "user", "content": prompt}]
+        try:
+            return self._tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
+                                                 enable_thinking=False)
+        except TypeError:
+            return self._tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+
+    def _encode(self, text: str) -> list[int]:
+        return list(self._tok.encode(text, add_special_tokens=False))
+
+    def option_logprobs(self, prompt: str, letters: Iterable[str]) -> dict[str, float]:
+        import torch
+
+        self._load()
+        ids = torch.tensor([self._encode(self._format(prompt))], device=self.device)
+        with torch.inference_mode():
+            try:
+                out = self._model(input_ids=ids, logits_to_keep=1)
+            except TypeError:
+                out = self._model(input_ids=ids)
+            logp = torch.log_softmax(out.logits[0, -1].float(), dim=-1).cpu().numpy()
+        return letter_logprobs(logp, self._encode, letters)
 
 
 class MLXScorer:
@@ -129,11 +204,7 @@ class MLXScorer:
         logits = self._last_logits(self._ids(text, special=False))
         m = logits.max()
         logp = logits - m - np.log(np.exp(logits - m).sum())
-        out = {}
-        for L in letters:
-            cands = [self._ids(L, False), self._ids(" " + L, False)]
-            out[L] = float(max(logp[c[-1]] for c in cands if c))
-        return out
+        return letter_logprobs(logp, lambda t: self._ids(t, False), letters)
 
 
 class FakeScorer:

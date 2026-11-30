@@ -4,6 +4,7 @@
     python3 scripts/03_score.py --model qwen3.5-4b                 # all ~11k questions (~2-3 h on an M1)
     python3 scripts/03_score.py --model medgemma-4b --limit 50     # pilot
     python3 scripts/03_score.py --model fake --table data/questions_synth.parquet
+    python3 scripts/03_score.py --model qwen3.5-4b --backend hf     # NVIDIA GPU, bf16 (see gpu/README.md)
 
 Resumable: answers are cached in data/cache/scores.sqlite; stop with Ctrl-C and run again.
 Writes data/scores/<model>.parquet.
@@ -18,7 +19,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from medrouter.data import load_table  # noqa: E402
 from medrouter.prompts import build_prompt  # noqa: E402
-from medrouter.scoring import MODELS, FakeScorer, MLXScorer, ScoreCache, score_table  # noqa: E402
+from medrouter.scoring import MODELS, FakeScorer, HFScorer, MLXScorer, ScoreCache, score_table  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--model", required=True, help=f"one of {list(MODELS)} or 'fake' / 'fake2'")
@@ -27,6 +28,8 @@ ap.add_argument("--table", type=Path, default=Path("data/questions.parquet"))
 ap.add_argument("--cache", type=Path, default=None)
 ap.add_argument("--out-dir", type=Path, default=Path("data/scores"))
 ap.add_argument("--limit", type=int, default=None, help="score only the first N questions of each split (pilot)")
+ap.add_argument("--backend", choices=("auto", "mlx", "hf"), default="auto",
+                help="mlx = 4-bit on Apple Silicon; hf = bf16 transformers (GPU); auto = mlx on a Mac, else hf")
 a = ap.parse_args()
 
 df = load_table(a.table)
@@ -37,13 +40,20 @@ if fake:
     truth = dict(zip(df["id"], df["answer"]))
     scorer = FakeScorer(a.model, truth, skill=0.72 if a.model == "fake" else 0.66, seed=len(a.model))
 else:
-    scorer = MLXScorer(a.model, a.path)
-cache = ScoreCache(a.cache or (Path("data/cache") / ("scores_fake.sqlite" if fake else "scores.sqlite")))
+    import platform
+    backend = a.backend if a.backend != "auto" else ("mlx" if platform.system() == "Darwin" and platform.machine() == "arm64" else "hf")
+    scorer = MLXScorer(a.model, a.path) if backend == "mlx" else HFScorer(a.model, a.path)
+# one cache file per backend: 4-bit MLX and bf16 transformers answers must never mix
+cache_file = "scores_fake.sqlite" if fake else ("scores.sqlite" if isinstance(scorer, MLXScorer) else "scores_hf.sqlite")
+cache = ScoreCache(a.cache or (Path("data/cache") / cache_file))
 print(f"scoring {len(df)} questions with {a.model}")
 rows = score_table(df, scorer, cache, build_prompt)
 a.out_dir.mkdir(parents=True, exist_ok=True)
 out = a.out_dir / f"{a.model}{'_pilot' if a.limit else ''}.parquet"
 pd.DataFrame([{**r, "logprobs": json.dumps(r["logprobs"])} for r in rows]).to_parquet(out, index=False)
+out.with_suffix(".json").write_text(json.dumps({"model": a.model, "path": getattr(scorer, "path", None),
+                                                "backend": scorer.backend, "questions": len(rows),
+                                                "table": str(a.table)}, indent=1))
 full = load_table(a.table)
 print(f"wrote {out} ({len(rows)} rows, backend {scorer.backend})")
 

@@ -1,0 +1,7 @@
+# NVIDIA GPU scoring (bf16). Recent transformers needed for Qwen3.5 and Gemma 3.
+torch>=2.4
+transformers>=4.57
+numpy>=1.26
+pandas>=2.1
+pyarrow>=14
+huggingface_hub>=0.23

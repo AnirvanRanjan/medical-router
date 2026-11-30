@@ -29,7 +29,8 @@ ap.add_argument("--M", type=int, default=50, help="orderings averaged in the see
 a = ap.parse_args()
 
 table = load_table(a.table)
-models = a.models or sorted(p.stem for p in a.scores.glob("*.parquet") if p.stem.endswith(a.suffix) or not a.suffix)
+models = a.models or sorted(p.stem for p in a.scores.glob("*.parquet")
+                            if (p.stem.endswith(a.suffix) if a.suffix else not p.stem.endswith("_pilot")))
 sigs = {}
 for m in models:
     f = a.scores / f"{m}{a.suffix}.parquet" if not m.endswith(a.suffix) else a.scores / f"{m}.parquet"
