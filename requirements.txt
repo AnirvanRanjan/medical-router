@@ -1,0 +1,12 @@
+# analysis (any machine)
+numpy>=1.26
+pandas>=2.1
+pyarrow>=14
+scikit-learn>=1.5
+matplotlib>=3.8
+huggingface_hub>=0.23
+pytest>=8
+# scoring the models (Apple Silicon only)
+mlx>=0.22; sys_platform == "darwin" and platform_machine == "arm64"
+mlx-lm>=0.22; sys_platform == "darwin" and platform_machine == "arm64"
+mlx-vlm>=0.1.27; sys_platform == "darwin" and platform_machine == "arm64"
