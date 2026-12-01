@@ -32,3 +32,26 @@ This writes `notes/variants.md`.
 If the run stops early (12-hour limit, or the weekly 30-hour GPU quota), commit again: finished
 questions are not cached across Kaggle versions, so it restarts that model, but each model/variant
 writes its file as soon as it is done.
+
+---
+
+# Final held-out test on Kaggle
+
+5,000 unused MedQA / MedMCQA questions, scored once with both models (about 1.5–2 hours on T4 x2).
+
+**On the Mac:**
+```bash
+python3 scripts/02_build_table.py
+```
+It must print `fingerprint d760893a94ce` for `data/questions_holdout.parquet`; if not, stop and check.
+Then `bash gpu/pack.sh` (the archive now includes the held-out table).
+
+**On Kaggle:** upload the new `medical-router-gpu.tar.gz` as a new version of your private dataset,
+import `gpu/kaggle_holdout.ipynb`, same settings as before (GPU T4 x2, Internet on, `HF_TOKEN` secret),
+Save & Run All. Download `medrouter_holdout_results.tar.gz` from Output.
+
+**Back on the Mac:**
+```bash
+tar xzf ~/Downloads/medrouter_holdout_results.tar.gz && python3 scripts/10_holdout.py
+```
+This writes `notes/holdout.md`. Read it once; don't change any method afterwards.
