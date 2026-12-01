@@ -261,6 +261,23 @@ question.
   them at α = 10%, for both models; counting their errors double leaves MedGemma nothing. At α = 20% both
   versions keep serious questions at 9–11% error.
 
+### 4.10 Final held-out test (`notes/holdout.md`)
+
+5,000 unused MedQA / MedMCQA training questions, scored once with everything frozen (float32, Kaggle
+T4 x2; routers refitted on the Mac with scikit-learn 1.8, which moves learned-router coverage by 1–2
+points; the confidence router is identical). **Every certified threshold stayed within α.**
+
+| | α | Held-out coverage | Held-out risk [95% CI] |
+|---|---|---|---|
+| MedGemma, learned + second | 10% | 27.3% | 4.3% [3.3, 5.5] |
+| MedGemma, learned + second | 20% | 46.6% | 9.8% [8.6, 11.1] |
+| Qwen, confidence | 10% | 25.0% | 4.2% [3.3, 5.5] |
+| Qwen, confidence | 20% | 53.3% | 13.6% [12.3, 14.9] |
+
+MedGemma stays overconfident (84.6% of errors at ≥ 0.9, ECE 0.34; Qwen 5.1%, 0.05). Both models are more
+accurate on these training-split questions (62.8%, 67.3%), so observed risk is lower than on the test
+split: the guarantee is conservative here.
+
 ## 5. Limitations
 
 - **Exam questions are not patients.** Multiple-choice benchmarks with a single correct option, shown
@@ -282,8 +299,6 @@ question.
 - Add a frontier model to measure how much of the escalated work it gets right and at what cost.
 - More calibration data per specialty (e.g. MedMCQA train held out for calibration) to make
   group-conditional guarantees and α = 5% useful.
-- The final held-out test (`gpu/holdout.sh`, `scripts/10_holdout.py`): 5,000 unused questions, scored
-  once with everything frozen.
 - Certify under option permutation (e.g. average over orders) so the guarantee does not depend on one
   presentation.
 - Free-text clinical questions, where the "letter probability" signal is not available.

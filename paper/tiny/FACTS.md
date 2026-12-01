@@ -84,6 +84,13 @@ Numbers only, checked against `notes/risk_report.md`, `notes/results.json`, `not
 - Serious errors count double: MedGemma keeps nothing; Qwen 24.3% (serious 3.5% error)
 - Main certificate: MedGemma serious kept 156 at 9.6% error; Qwen 116 at 4.3%
 
+## Final held-out test (5,000 unused MedQA/MedMCQA train questions, scored once, frozen)
+- All certified thresholds within α
+- MedGemma l+s: α=10% 27.3% coverage, 4.3% risk [3.3, 5.5]; α=20% 46.6%, 9.8%
+- Qwen confidence: α=10% 25.0%, 4.2% [3.3, 5.5]; α=20% 53.3%, 13.6%
+- Accuracy MedGemma 62.8%, Qwen 67.3%; MedGemma 84.6% of errors at conf ≥ 0.9, ECE 0.34 (Qwen 5.1%, 0.05)
+- Routers refitted on Mac with scikit-learn 1.8 (learned-router coverage ±1–2 pts vs main tables)
+
 ## 4-bit vs bf16 (180 pilot questions)
 - MedGemma 60.6 → 61.7%, same answer 88.9%, flips 7/9, p = 0.80, ECE 0.35 / 0.35
 - Qwen 66.1 → 71.1%, same answer 82.2%, flips 6/15, p = 0.08, ECE 0.13 / 0.09

@@ -28,7 +28,8 @@ the riskier one: it is less accurate than the general model (54.8\% vs 63.2\%), 
 with at least 90\% confidence, and stays 97\% confident in answers that change 40\% of the time when the
 options are reordered. On its own signals nothing can be certified at $\alpha = 10\%$. Adding a second
 small model's signals rescues it: MedGemma can then answer 22.5\% of test questions at $\alpha = 10\%$
-(observed risk 6.6\%), and does so in all of 100 random re-splits. Certifying each specialty group
+(observed risk 6.6\%), does so in all of 100 random re-splits, and stays within $\alpha$ on 5{,}000 fresh
+held-out questions. Certifying each specialty group
 separately keeps nothing at $\alpha = 10\%$, and $\alpha = 5\%$ would need about 24{,}000 calibration
 questions. If the model can be chosen, the better-calibrated general model alone certifies as much, at
 lower cost, and keeps its guarantee when the options are reordered.
@@ -206,6 +207,14 @@ reversing the options, against 54\% of the escalated ones), but shown reversed, 
 are wrong 19.0\% of the time; Qwen's stay at 9.4\%. Re-certifying on reversed-order calibration questions
 restores the bound for both (Appendix~\ref{app:order}).
 
+\paragraph{Final held-out test.} After every choice above was frozen, both models scored 5{,}000 unused
+MedQA and MedMCQA training questions once (float32, two T4 GPUs). Every certified threshold stayed within
+$\alpha$: at $\alpha = 10\%$, MedGemma with the second model kept 27.3\% at 4.3\% risk [3.3, 5.5], and
+Qwen on its own confidence 25.0\% at 4.2\% [3.3, 5.5]; at $\alpha = 20\%$, 46.6\% at 9.8\% and 53.3\% at
+13.6\%. MedGemma stayed overconfident (84.6\% of its errors at confidence $\ge 0.9$, ECE 0.34;
+Qwen: 5.1\%, 0.05). These questions come from the training splits and both models are more accurate on
+them (62.8\% and 67.3\%), so observed risk is lower than on the test split (Appendix~\ref{app:holdout}).
+
 \section{Limitations and conclusion}
 
 Exam questions are not patients: the guarantee holds for new questions exchangeable with these
@@ -358,8 +367,35 @@ At $\alpha = 20\%$ both alternatives keep serious questions (MedGemma: 233 at 9.
 \paragraph{Cost.} Median time per question on an H100 (bf16): MedGemma 24 ms, Qwen 41 ms; the rescued
 MedGemma router runs both (65 ms).
 
+\section{Held-out test}\label{app:holdout}
+
+5{,}000 MedQA and MedMCQA training questions not used anywhere else (no overlap by id or, for MedMCQA, by
+normalised question and options), scored once after all choices were frozen. Routers refitted from the
+router-training split on the author's machine (scikit-learn 1.8), which moves the learned routers' test
+coverage by 1--2 points relative to the main tables; the confidence router is identical.
+
+\begin{center}\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllccc}
+\toprule
+Model & Router & $\alpha$ & Test: coverage (risk) & Held-out: coverage & Held-out risk [95\% CI] \\
+\midrule
+MedGemma-4B & confidence & 20\% & 7.1\% (11.7\%) & 9.0\% & 8.0\% [5.8, 10.9] \\
+ & learned + second & 10\% & 21.3\% (6.5\%) & 27.3\% & 4.3\% [3.3, 5.5] \\
+ & learned + second & 20\% & 40.6\% (13.3\%) & 46.6\% & 9.8\% [8.6, 11.1] \\
+Qwen3.5-4B & confidence & 10\% & 24.9\% (7.4\%) & 25.0\% & 4.2\% [3.3, 5.5] \\
+ & confidence & 20\% & 50.9\% (16.3\%) & 53.3\% & 13.6\% [12.3, 14.9] \\
+ & learned + second & 10\% & 23.6\% (7.3\%) & 29.8\% & 4.5\% [3.6, 5.7] \\
+ & learned + second & 20\% & 47.7\% (15.0\%) & 52.8\% & 11.2\% [10.1, 12.5] \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+Nothing was certified at $\alpha = 5\%$, and MedGemma's confidence and learned routers kept nothing at
+$\alpha = 10\%$, as on the test split. Held-out accuracy: MedGemma 62.8\%, Qwen 67.3\%.
+
 Code and all numbers: \texttt{scripts/04\_analyse.py}, \texttt{06\_robustness.py},
-\texttt{07\_variants.py}, \texttt{09\_kept\_and\_cost.py}, \texttt{11\_more\_checks.py},
+\texttt{07\_variants.py}, \texttt{09\_kept\_and\_cost.py}, \texttt{10\_holdout.py}, \texttt{11\_more\_checks.py},
 \texttt{paper/make\_figures.py} (repository withheld for review).
 
 \end{document}
