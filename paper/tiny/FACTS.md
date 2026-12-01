@@ -1,7 +1,7 @@
 # Fact sheet for the tiny paper
 
 Numbers only, checked against `notes/risk_report.md`, `notes/results.json`, `notes/precision.md` and
-`paper/make_figures.py`. Write the sentences yourself; take the numbers from here.
+`paper/make_figures.py`, `notes/robustness.md`, `notes/variants.md`. Write the sentences yourself; take the numbers from here.
 
 ## Data
 - MedQA test 1,273 · MedMCQA validation 4,183 · PubMedQA evaluated 600 → 6,056 evaluated
@@ -18,34 +18,49 @@ Numbers only, checked against `notes/risk_report.md`, `notes/results.json`, `not
 
 - PubMedQA "maybe": 10.8% of answer keys; models choose it ~1%; correct on 3% of "maybe" questions
 
-## Certified coverage, test (coverage, observed risk in brackets); δ = 0.05
+## Certified coverage, test (coverage, observed risk in brackets); δ = 0.05, 3 starting points at δ/3
 | router | MedGemma α=10% | MedGemma α=20% | Qwen α=10% | Qwen α=20% |
 |---|---|---|---|---|
-| confidence | none | none | 25.1% (7.5%) | 51.8% (16.7%) |
-| learned | none | 14.4% (17.0%) | 24.6% (8.3%) | 48.9% (16.3%) |
-| learned + second | 22.9% (6.9%, CI 5.3–9.1%) | 41.5% (14.0%) | 25.4% (7.8%) | 48.1% (14.6%) |
+| confidence | none | 7.1% (11.7%) | 24.9% (7.4%) | 50.9% (16.3%) |
+| learned | none | 9.3% (14.9%) | 22.9% (8.1%) | 47.1% (15.6%) |
+| learned + second | 22.5% (6.6%, CI 5.0–8.7%) | 40.9% (13.8%) | 24.2% (7.5%) | 47.8% (14.3%) |
 - α = 5%: nothing certified for either model
 
 ## Second opinion (test)
 - Models agree on 1,798 of 3,028 (59%); accuracy when agreeing 75.1%
 - When disagreeing (1,230): MedGemma right 26.7%, Qwen right 46.8%
 - MedGemma confidently wrong (≥ 0.9): 1,165 of 1,349 errors (86.4%); Qwen disagrees on 770 (66.1%)
+- Over 100 re-splits, learned + second beats MedGemma's own confidence in 100/100 (median +21.8 pts at α=10%)
+- Rule "agree, then confidence": MedGemma nothing at α=10%, 29.6% vs 44.1% at α=20%
 
-## Where the global threshold breaks (α = 10%, learned + second, risk among kept)
-- Management: MedGemma 12.9% [6.9, 22.7] · Qwen 11.0% [5.7, 20.2]
-- USMLE Step 2&3: MedGemma 11.6% [6.4, 20.1] · Qwen 13.3% [8.1, 21.1]
-- Statistics (n = 50): MedGemma 13.3% · Qwen 12.5%
-- Skin (9 test questions): 3 of 4 (MedGemma) and 3 of 5 (Qwen) kept answers wrong
-- Overall: MedGemma 6.9% · Qwen 7.8%
+## Under the global threshold (α = 10%, learned + second, risk among kept)
+- Management: MedGemma 13.0% (9/69) · Qwen 10.1% (7/69)
+- USMLE Step 2&3: MedGemma 11.6% (10/86) · Qwen 13.6% (14/103)
+- Statistics: MedGemma 14.3% (2/14) · Qwen 13.3% (2/15)
+- Overall: MedGemma 6.6% · Qwen 7.5%
+- After Benjamini–Hochberg (q = 0.10, one-sided exact binomial): only dermatology significant
+  (3 of 4 kept wrong, both models); management and Step 2&3 NOT significant
 
 ## Group-conditional (8 merged groups, 289–659 cal each, δ/8)
 - α = 10%: nothing kept in any group, either model
-- α = 20%: MedGemma only PubMedQA → overall 6.0% (vs 41.5% global); Qwen PubMedQA + Step 2&3 → 10.0% (vs 48.1%)
+- α = 20%: MedGemma 3 groups → overall 12.5% (vs 40.9% global); Qwen 2 groups → 11.8% (vs 47.8%)
 
-## Stability (50 random cal/test re-splits, learned + second)
-- α = 10%: MedGemma median 23.4% [0, 25.2], keeps nothing 6/50, test risk > α 0/44
-- α = 10%: Qwen median 24.7% [0, 28.4], keeps nothing 5/50, test risk > α 0/45
-- α = 20%: MedGemma 45.0% [41.4, 47.7]; Qwen 50.3% [48.3, 52.1]; never empty
+## Stability (100 random cal/test re-splits, learned + second)
+- α = 10%: MedGemma median 21.8% [13.3, 24.8], keeps nothing 0/100, test risk > α 1/100
+- α = 10%: Qwen median 23.4% [14.9, 27.8], keeps nothing 1/100, test risk > α 1/99
+- Single start (before): keeps nothing 10/100 for both
+- α = 20%: MedGemma 44.1% [40.7, 47.3]; Qwen 49.8% [47.4, 52.2]
+
+## Shift (certify on two datasets, read on the third; learned + second)
+- α = 10%: within α in all 6 cases (5.8–8.5%)
+- α = 20%: MedQA+PubMedQA → MedMCQA breaks: MedGemma 23.9%, Qwen 20.4%
+
+## Option order and no question (float32 re-run, 6,056 questions; agrees with bf16 on 99.1% / 98.1%)
+- MedGemma: reversed changes 40% of answers (same 60.4%), accuracy 54.7 → 49.0%, confidence 0.97 / 0.96
+- MedGemma PubMedQA: 74.3 → 54.2%; picks whatever option comes first
+- Qwen: same 70.1%, accuracy 63.2 → 61.6%, confidence 0.72 / 0.71; PubMedQA stable (95.2%)
+- Options only (chance 25%): MedGemma 32.4% (confidence 0.93), Qwen 33.5% (confidence 0.56)
+- Baselines: always A 32% (MedMCQA) / 28% (MedQA); longest option 30.9% / 27.0%
 
 ## 4-bit vs bf16 (180 pilot questions)
 - MedGemma 60.6 → 61.7%, same answer 88.9%, flips 7/9, p = 0.80, ECE 0.35 / 0.35
@@ -53,6 +68,6 @@ Numbers only, checked against `notes/risk_report.md`, `notes/results.json`, `not
 
 ## Method parameters
 - Betting test: Waudby-Smith & Ramdas; bet size capped at 0.5; 50 fixed orderings averaged
-- Learn-then-Test fixed sequence; 400-point grid from train-split score quantiles; starts at largest
-  coverage with train risk ≤ α/2 (out-of-fold), at least 5%
+- Learn-then-Test fixed sequences; 400-point grid from train-split score quantiles; three starts at
+  c0, 2/3 c0, 1/3 c0 (c0 = largest coverage with train risk ≤ α/2, out-of-fold, at least 5%), each at δ/3
 - Learned router: gradient-boosted trees (scikit-learn HistGradientBoosting)

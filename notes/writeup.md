@@ -1,7 +1,8 @@
 # Which medical questions are too risky for a small language model?
 
-*Draft write-up. Numbers come from `notes/risk_report.md` (bf16 GPU run) and `notes/precision.md`
-(4-bit pilot vs bf16).*
+*Draft write-up. Numbers come from `notes/risk_report.md` (bf16 GPU run, three-start certificate),
+`notes/robustness.md` (100 re-splits, shift, group tests), `notes/variants.md` (option order, no
+question) and `notes/precision.md` (4-bit pilot vs bf16).*
 
 ## Summary
 
@@ -14,24 +15,28 @@ confidence?** Everything else is escalated to a human or a larger model.
 I scored two 4B models, a general one (Qwen3.5-4B) and a medical one (MedGemma-4B), on 10,956
 questions from MedQA (USMLE), MedMCQA (Indian PG entrance exams) and PubMedQA (expert-labelled research
 questions). I then trained routers that predict P(wrong) and certified a threshold with a
-distribution-free test (seed-free Waudby-Smith–Ramdas betting with Learn-then-Test).
+distribution-free test (seed-free Waudby-Smith–Ramdas betting with Learn-then-Test, three starting
+points).
 
 Main findings:
 
 1. **The medical model is the dangerous one.** MedGemma is less accurate than Qwen (54.8% vs 63.2%) and
-   far worse calibrated (ECE 0.42 vs 0.08): 87% of its errors are given with ≥ 90% confidence. On its own
-   confidence, no threshold can be certified at any α. It is just as overconfident in a 4-bit laptop
-   build, so this is the model, not the quantisation.
+   far worse calibrated (ECE 0.42 vs 0.08): 87% of its errors are given with ≥ 90% confidence. It stays
+   97% confident in answers that change 40% of the time when the options are reordered, and 93%
+   confident with no question at all. On its own signals nothing can be certified at α = 10%. It is just
+   as overconfident in a 4-bit laptop build, so this is the model, not the quantisation.
 2. **A second model rescues it.** Adding Qwen's signals and whether the two models agree lets MedGemma
-   answer 22.9% of test questions locally at α = 10% (observed risk 6.9%). Qwen disagrees with two
-   thirds of MedGemma's confidently wrong answers.
-3. **One global guarantee hides weak spots.** Under the single certified threshold, management
-   questions (what to do next for this patient) are wrong 11–13% of the time for both models, and USMLE
-   Step 2&3 (clinical) questions 12–13%, against an overall 7–8%.
+   answer 22.5% of test questions locally at α = 10% (observed risk 6.6%), and the gain holds in all of
+   100 random re-splits. A simple "both agree and confident" rule is not enough.
+3. **The global guarantee is thinnest where it matters.** Management questions run at 10–13% risk under
+   the global threshold and USMLE Step 2&3 at 12–14%, against 7–8% overall, but none of these is
+   significantly above α after correction for multiple groups. Only dermatology is (3 of 4 kept wrong).
 4. **Per-group guarantees need much more data than we have.** Certifying each of 8 merged specialty
    groups separately keeps nothing at α = 10%, even with 290–660 calibration questions per group.
-5. **The certificate holds, but it is brittle at α = 10%.** Over 50 random re-splits it never let test
-   risk exceed α when it kept anything, but in about 1 split in 10 it kept nothing at all.
+5. **The certificate holds, and with three starting points it is stable.** Over 100 random re-splits,
+   test risk exceeded α at most once, and the certificate kept something in 100/100 (MedGemma) and
+   99/100 (Qwen). It also held at α = 10% when certified on two datasets and used on the third, but not
+   at α = 20% from US to Indian exam questions.
 
 ## 1. Question
 
@@ -83,9 +88,10 @@ threshold τ.
 kept calibration questions with a Waudby-Smith–Ramdas betting martingale: wealth grows on correct answers
 and shrinks on wrong ones. To avoid choosing a random ordering, the terminal wealth is averaged over 50
 fixed orderings (an average of e-values is an e-value). Candidate thresholds are tested in a fixed
-sequence from cautious to permissive (Learn-then-Test), starting at a coverage chosen on the training
-split, and τ\* is the last one that passes. If even the first fails, nothing is kept and everything is
-escalated. The result: P(wrong | answered locally) ≤ α with probability at least 95%, with no
+sequence from cautious to permissive (Learn-then-Test). One sequence stops at its first failure, so on
+an unlucky calibration split it keeps nothing; I run three, starting at a coverage chosen on the
+training split and at 2/3 and 1/3 of it, each at δ/3, and take the most permissive threshold any of
+them certifies. If none certifies anything, everything is escalated. The result: P(wrong | answered locally) ≤ α with probability at least 95%, with no
 assumption about the model or the score.
 
 **Group-conditional version.** The same test run within each group at δ/G (Bonferroni), so that every
@@ -114,18 +120,21 @@ Coverage = share of questions answered locally; risk = share of those that are w
 
 | Answering model | Router | α = 5% | α = 10% | α = 20% |
 |---|---|---|---|---|
-| MedGemma | confidence | nothing | nothing | nothing |
-| MedGemma | learned | nothing | nothing | 14.4% (risk 17.0%) |
-| MedGemma | learned + second | nothing | **22.9% (risk 6.9%)** | 41.5% (risk 14.0%) |
-| Qwen | confidence | nothing | 25.1% (risk 7.5%) | 51.8% (risk 16.7%) |
-| Qwen | learned + second | nothing | 25.4% (risk 7.8%) | 48.1% (risk 14.6%) |
+| MedGemma | confidence | nothing | nothing | 7.1% (risk 11.7%) |
+| MedGemma | learned | nothing | nothing | 9.3% (risk 14.9%) |
+| MedGemma | learned + second | nothing | **22.5% (risk 6.6%)** | 40.9% (risk 13.8%) |
+| Qwen | confidence | nothing | 24.9% (risk 7.4%) | 50.9% (risk 16.3%) |
+| Qwen | learned | nothing | 22.9% (risk 8.1%) | 47.1% (risk 15.6%) |
+| Qwen | learned + second | nothing | 24.2% (risk 7.5%) | 47.8% (risk 14.3%) |
 
 Every certified threshold kept observed test risk below α. Nothing can be certified at α = 5% for
 either model.
 
 For Qwen, which is well calibrated, a learned router adds nothing over plain confidence. For MedGemma,
 the second model's signals are the difference between answering nothing and answering about a quarter
-of the questions.
+of the questions. Across 100 random re-splits the gain is positive every time (median +21.8 points at
+α = 10%, +36.7 at α = 20%), and a hand-written rule (answer when both models agree, ordered by
+confidence) certifies nothing at α = 10% and 30% against 44% at α = 20%.
 
 ### 4.3 Why a second opinion works
 
@@ -134,48 +143,53 @@ MedGemma is right only 26.7% of the time and Qwen 46.8%. Of MedGemma's 1,165 con
 answers, Qwen disagrees on 770 (66%). Agreement is a signal of error that the overconfident model cannot
 produce about itself.
 
-### 4.4 Where one global guarantee breaks (α = 10%, router learned + second)
+### 4.4 Where the global guarantee is thin (α = 10%, router learned + second)
 
-The global threshold keeps overall risk at 7–8%, but some kinds of question sit above α:
+The global threshold keeps overall risk at 6.6–7.5%, but some kinds of question run higher:
 
 | Questions kept locally | MedGemma risk | Qwen risk |
 |---|---|---|
-| Management ("next step", "treatment of choice") | 12.9% [6.9, 22.7] | 11.0% [5.7, 20.2] |
-| USMLE Step 2&3 (clinical) | 11.6% [6.4, 20.1] | 13.3% [8.1, 21.1] |
-| Statistics (study design, bias, tests) | 13.3% [3.7, 37.9] | 12.5% [3.5, 36.0] |
-| Skin (9 test questions) | 3 of 4 kept wrong | 3 of 5 kept wrong |
-| Overall | 6.9% | 7.8% |
+| Management ("next step", "treatment of choice") | 13.0% (9 of 69) | 10.1% (7 of 69) |
+| USMLE Step 2&3 (clinical) | 11.6% (10 of 86) | 13.6% (14 of 103) |
+| Statistics (study design, bias, tests) | 14.3% (2 of 14) | 13.3% (2 of 15) |
+| Dermatology | 3 of 4 wrong | 3 of 4 wrong |
+| Overall | 6.6% | 7.5% |
 
-(95% Wilson intervals.) Most of these intervals still include 10%, so they are warnings, not proven
-failures. But they point the same way for two different models, and management questions are the ones
-that matter most clinically.
+With one-sided exact binomial tests and Benjamini–Hochberg correction (q = 0.10) within each family
+(task, merged group, specialty), **only dermatology is significantly above α**, for both models.
+Management and Step 2&3 are warnings, not proven failures, but they point the same way for two
+different models, and they are the clinically weightiest questions.
 
 ### 4.5 Group-conditional guarantees
 
 At α = 10%, certifying each of the 8 merged groups separately (at δ/8) keeps **nothing** in any group
-for either model. At α = 20% only PubMedQA certifies for MedGemma (overall coverage 6.0% vs 41.5% with
-one global threshold), and only PubMedQA and USMLE Step 2&3 for Qwen (10.0% vs 48.1%).
+for either model. At α = 20%, three groups certify for MedGemma (para-clinical & public health,
+PubMedQA, USMLE Step 2&3; overall coverage 12.5% vs 40.9% with one threshold) and two for Qwen
+(para-clinical & public health, PubMedQA; 11.8% vs 47.8%).
 
 So a guarantee that holds for every specialty is not free: with a few hundred calibration questions per
-group, it costs nearly all the coverage. Per-specialty safety claims need thousands of labelled
-questions per specialty, not hundreds.
+group, it costs most of the coverage. Per-specialty safety claims need thousands of labelled questions
+per specialty, not hundreds.
 
-### 4.6 Stability of the certificate
+### 4.6 Stability and shift
 
-I pooled the calibration and test questions and re-split them at random 50 times, re-certifying each
+I pooled the calibration and test questions and re-split them at random 100 times, re-certifying each
 time (router learned + second):
 
-| | α = 10%: coverage, median [95% range] | Re-splits that keep nothing | Test risk over α |
-|---|---|---|---|
-| MedGemma | 23.4% [0, 25.2%] | 6 / 50 | 0 of 44 |
-| Qwen | 24.7% [0, 28.4%] | 5 / 50 | 0 of 45 |
+| | Certificate | α = 10%: coverage, median [95% range] | Keeps nothing | Test risk over α |
+|---|---|---|---|---|
+| MedGemma | 3 starts | 21.8% [13.3, 24.8%] | 0 / 100 | 1 of 100 |
+| MedGemma | 1 start (before) | 23.5% [0, 25.8%] | 10 / 100 | 2 of 90 |
+| Qwen | 3 starts | 23.4% [14.9, 27.8%] | 1 / 100 | 1 of 99 |
+| Qwen | 1 start (before) | 24.8% [0, 28.6%] | 10 / 100 | 2 of 90 |
 
-At α = 20% coverage is stable (MedGemma about 45%, Qwen about 50%, never empty).
+At α = 20% coverage is stable (MedGemma 44%, Qwen 50%, never empty). Three starting points remove the
+empty certificates at a cost of 1–2 points of median coverage.
 
-The guarantee behaved as promised: no re-split let test risk exceed α when it kept anything. But at
-α = 10% about one split in ten stops at the first threshold and keeps nothing. This is a property of the
-fixed-sequence test: one unlucky start ends the sequence. A deployment would want more calibration data
-or a less brittle way to search the thresholds.
+**Shift.** Certifying on two datasets and reading on the third: at α = 10% observed risk stayed below
+α in all six model × target combinations (5.8–8.5%). At α = 20%, a threshold certified on MedQA and
+PubMedQA reached 23.9% (MedGemma) and 20.4% (Qwen) on MedMCQA. The guarantee does not carry over from
+US to Indian exam questions without recalibrating.
 
 ### 4.7 4-bit (laptop) vs bf16 (GPU)
 
@@ -200,26 +214,49 @@ Three things follow:
 Both builds put all of their next-token probability on the option letters (median letter mass 1.00 in
 the 4-bit pilot), so reading the answer from the letter probabilities is valid.
 
+### 4.8 Option order and options without the question
+
+All 6,056 calibration + test questions were re-scored in float32 on two T4 GPUs (which agrees with the
+main bf16 run on 99.1% / 98.1% of answers), once with the options reversed and once without the
+question.
+
+| | Accuracy, original → reversed | Same option | Right in both | Confidence | Options only (chance 25%) | Confidence, options only |
+|---|---|---|---|---|---|---|
+| MedGemma | 54.7% → 49.0% | 60.4% | 38.5% | 0.97 / 0.96 | 32.4% | 0.93 |
+| MedGemma, PubMedQA | 74.3% → 54.2% | 60.2% | 48.7% | 0.99 / 0.95 | – | – |
+| Qwen | 63.2% → 61.6% | 70.1% | 52.2% | 0.72 / 0.71 | 33.5% | 0.56 |
+| Qwen, PubMedQA | 76.8% → 77.3% | 95.2% | 75.0% | 0.88 / 0.86 | – | – |
+
+- **MedGemma's confidence ignores whether its answer is stable.** 40% of its answers change when the
+  options are reversed, and its confidence stays at 0.96–0.97. On PubMedQA it largely picks whichever
+  option comes first. Qwen changes 30% and picks by meaning on PubMedQA.
+- **Options only:** both models beat chance, but simple patterns explain most of it on MedMCQA (always
+  choosing A is right 32% of the time, the longest option 31%). On MedQA they are about 5 points above
+  those patterns (27–28%), consistent with some memorisation or with reasoning about which option is
+  plausible. MedGemma is 93% confident without the question.
+- **For the guarantee:** it covers questions shown with the options in one fixed order.
+
 ## 5. Limitations
 
-- **Exam questions are not patients.** Multiple-choice benchmarks with a single correct option; the
-  guarantee holds for new questions drawn like these, not for free-text clinical questions or real
-  records.
-- **Possible contamination.** These benchmarks are public and may be in the models' training data,
-  which would inflate accuracy.
+- **Exam questions are not patients.** Multiple-choice benchmarks with a single correct option, shown
+  in one option order; the guarantee holds for new questions drawn like these, not for free-text
+  clinical questions or real records.
+- **Possible contamination.** These benchmarks are public; on MedQA, accuracy without the question is
+  about 5 points above simple answer-pattern baselines.
+- **Shift.** The guarantee held across datasets at α = 10% but not at α = 20% from MedQA/PubMedQA to
+  MedMCQA: recalibrate for a new population.
 - **Only two small models and no large model.** The other side of routing, what escalation costs and
   how often a large model fixes the error, is not measured here.
 - **Task tags are rule-based.** About half of the questions are short fact recall with no clinical
-  task; the rest are tagged by keyword rules, which make some mistakes.
-- **Multiple comparisons in section 4.4.** The per-group readings are exploratory; only the
-  group-conditional certificate in 4.5 is a formal guarantee per group.
+  task; the rest are tagged by keyword rules (hand-check: `notes/tag_agreement.md`, once labelled).
 
 ## 6. Next steps
 
 - Add a frontier model to measure how much of the escalated work it gets right and at what cost.
 - More calibration data per specialty (e.g. MedMCQA train held out for calibration) to make
   group-conditional guarantees useful.
-- A less brittle threshold search than a fixed sequence that stops at the first failure.
+- Certify under option permutation (e.g. average over orders) so the guarantee does not depend on one
+  presentation.
 - Free-text clinical questions, where the "letter probability" signal is not available.
 
 ## Reproducing
@@ -229,4 +266,7 @@ python3 scripts/01_download.py && python3 scripts/02_build_table.py
 bash gpu/run.sh                       # scoring on an NVIDIA GPU (or scripts/03_score.py on a Mac)
 python3 scripts/04_analyse.py         # notes/risk_report.md, notes/results.json, notes/figs/
 python3 scripts/05_precision.py       # notes/precision.md
+python3 scripts/06_robustness.py      # notes/robustness.md
+bash gpu/robustness.sh                # GPU: option order and no-question runs (gpu/KAGGLE.md)
+python3 scripts/07_variants.py        # notes/variants.md
 ```

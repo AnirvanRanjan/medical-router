@@ -29,7 +29,8 @@
 \todo{~90 words. One sentence each: the problem (small models run locally but are often wrong); the
 question (which questions can a 4B model answer with a guaranteed error rate); what you did (two models,
 three benchmarks, certified threshold); the main finding (the medical model certifies nothing alone,
-a second model rescues it); one more finding (management questions above $\alpha$).}
+a second model rescues it); one more finding (MedGemma stays 97\% confident in answers that change 40\%
+of the time when the options are reordered).}
 \end{abstract}
 
 \section{Introduction}
@@ -40,7 +41,8 @@ errors are asymmetric; the risk-first question; your 2--3 findings as a short li
 \section{Method}
 \todo{~200 words. Data in one sentence (FACTS.md, Data). Scoring: one forward pass, letter
 probabilities. The three routers in one sentence each. The certificate: H0, betting test
-(Waudby-Smith \& Ramdas 2024), Learn-then-Test (Angelopoulos et al. 2021), what the guarantee says.}
+(Waudby-Smith \& Ramdas 2024), Learn-then-Test (Angelopoulos et al. 2021) with three starting points,
+what the guarantee says.}
 
 \section{Results}
 
@@ -56,9 +58,9 @@ Errors made with confidence $\ge 0.9$ & \multicolumn{2}{c}{86.8\%} & \multicolum
 \midrule
 Router & $\alpha = 10\%$ & $\alpha = 20\%$ & $\alpha = 10\%$ & $\alpha = 20\%$ \\
 \midrule
-confidence & -- & -- & 25.1\% (7.5\%) & 51.8\% (16.7\%) \\
-learned & -- & 14.4\% (17.0\%) & 24.6\% (8.3\%) & 48.9\% (16.3\%) \\
-learned + second & 22.9\% (6.9\%) & 41.5\% (14.0\%) & 25.4\% (7.8\%) & 48.1\% (14.6\%) \\
+confidence & -- & 7.1\% (11.7\%) & 24.9\% (7.4\%) & 50.9\% (16.3\%) \\
+learned & -- & 9.3\% (14.9\%) & 22.9\% (8.1\%) & 47.1\% (15.6\%) \\
+learned + second & 22.5\% (6.6\%) & 40.9\% (13.8\%) & 24.2\% (7.5\%) & 47.8\% (14.3\%) \\
 \bottomrule
 \end{tabular}}
 \caption{\todo{Your caption: say what coverage and the bracketed risk are, and what ``--'' means.}}
@@ -74,12 +76,13 @@ learned + second & 22.9\% (6.9\%) & 41.5\% (14.0\%) & 25.4\% (7.8\%) & 48.1\% (1
 
 \todo{~250 words, three short paragraphs, each opening with its finding in bold.
 (1) The medical model is the riskier one: accuracy, ECE, confident errors; nothing certifies on its own
-signals. (2) A second model rescues it: 0 to 22.9\%; agreement numbers. (3) One global guarantee hides
-weak spots: management questions; per-group certificate keeps nothing at $\alpha = 10\%$.}
+signals. (2) A second model rescues it: 0 to 22.5\%, in 100/100 re-splits; agreement numbers. (3) Robustness:
+option order and no-question confidence; management close to $\alpha$ but not significant; per-group
+certificate keeps nothing at $\alpha = 10\%$.}
 
 \section{Limitations}
 \todo{~60 words. Exam questions, not patients; possible training-data contamination; two small models,
-no large model; certificate brittle at $\alpha = 10\%$ (5--6 of 50 re-splits keep nothing).}
+no large model; one fixed option order; shift from MedQA/PubMedQA to MedMCQA breaks $\alpha = 20\%$.}
 
 \bibliography{refs}
 \bibliographystyle{iclr2027_conference}
