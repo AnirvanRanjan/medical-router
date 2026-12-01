@@ -9,6 +9,7 @@ tmp=$(mktemp -d)
 git archive --format=tar --prefix=medical-router/ HEAD | tar -x -C "$tmp"
 mkdir -p "$tmp/medical-router/data"
 cp data/questions.parquet "$tmp/medical-router/data/"
+[ -f data/questions_holdout.parquet ] && cp data/questions_holdout.parquet "$tmp/medical-router/data/"
 tar czf medical-router-gpu.tar.gz -C "$tmp" medical-router
 rm -rf "$tmp"
 echo "Send: $(pwd)/medical-router-gpu.tar.gz"
