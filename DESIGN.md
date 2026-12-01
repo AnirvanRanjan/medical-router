@@ -90,6 +90,13 @@ calibration): the largest coverage at which train risk ≤ α/2, and at least 5%
 out-of-fold scores for the learned routers. If even the first threshold fails, everything is
 escalated: too little evidence means send it to someone who knows.
 
+**Three starting points.** A single fixed sequence is brittle: on an unlucky calibration draw its
+first test fails and nothing is kept (10 of 100 random re-splits at α = 0.10). So three sequences
+are run, starting at that coverage and at 2/3 and 1/3 of it (at least 5%), each at δ/3 (Bonferroni
+over the three), and τ\* is the most permissive threshold any of them certifies. The guarantee is
+unchanged; in 100 re-splits this kept something in 100/100 (MedGemma) and 99/100 (Qwen) at
+α = 0.10, at a cost of 1–2 points of median coverage (`scripts/06_robustness.py`).
+
 In simulation (`tests/test_risk.py`, 100 draws per α) the certified threshold never exceeded α in
 true risk, and reached 74% coverage where the best possible was 89% (α = 0.10).
 

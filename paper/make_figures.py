@@ -55,12 +55,10 @@ for m in MODELS:
         s_tr, s_cal, s_te = r.oof, r.score(cal), r.score(te)
         curves[m, kind] = risk.risk_coverage(s_te, w_te)
         for a in ALPHAS:
-            taus = risk.threshold_grid(s_tr, 400, risk.start_from_train(s_tr, w_tr, a))
-            c = risk.certify(s_cal, w_cal, taus, a, 0.05, 50)
+            c = risk.certify_from_train(s_tr, w_tr, s_cal, w_cal, a, 0.05, 50)
             points[m, kind, a] = risk.evaluate(s_te, w_te, c.tau)
         if kind == "learned+second":
-            tau = risk.certify(s_cal, w_cal, risk.threshold_grid(s_tr, 400, risk.start_from_train(s_tr, w_tr, 0.10)),
-                               0.10, 0.05, 50).tau
+            tau = risk.certify_from_train(s_tr, w_tr, s_cal, w_cal, 0.10, 0.05, 50).tau
             tasks[m] = {t: risk.evaluate(s_te[(te["task"] == t).to_numpy()], w_te[(te["task"] == t).to_numpy()], tau)
                         for t in sorted(te["task"].unique())}
 

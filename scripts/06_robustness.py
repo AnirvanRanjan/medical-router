@@ -56,9 +56,7 @@ def grid(s_tr, w_tr, alpha, start=None):
 
 
 def multistart_grids(s_tr, w_tr, alpha):
-    c0 = risk.start_from_train(s_tr, w_tr, alpha)
-    starts = sorted({max(0.05, round(c0 * f, 4)) for f in (1.0, 2 / 3, 1 / 3)}, reverse=True)
-    return [grid(s_tr, w_tr, alpha, s) for s in starts]
+    return risk.start_grids(s_tr, w_tr, alpha)
 
 
 def q(x, p):

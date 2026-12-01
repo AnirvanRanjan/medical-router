@@ -55,3 +55,22 @@ def test_evaluate_and_curve():
     assert e["kept"] == 3 and abs(e["risk"] - 1 / 3) < 1e-12 and e["risk_lo"] < e["risk"] < e["risk_hi"]
     cov, r = risk.risk_coverage(s, w)
     assert list(cov) == [0.25, 0.5, 0.75, 1.0] and list(r) == [0.0, 0.5, 1 / 3, 0.5]
+
+
+def test_multistart_certificate_holds_and_rarely_keeps_nothing():
+    """Same simulation as above with the multi-start certificate used in the analysis."""
+    alpha, delta, viol, kept_any = 0.10, 0.05, 0, 0
+    rng0 = np.random.default_rng(99)
+    s_tr = rng0.random(3000)
+    w_tr = (rng0.random(3000) < 0.02 + 0.3 * s_tr ** 2).astype(float)
+    true_risk = lambda t: 0.02 + 0.1 * min(t, 1) ** 2
+    for rep in range(120):
+        rng = np.random.default_rng(rep)
+        s = rng.random(1500)
+        w = (rng.random(1500) < 0.02 + 0.3 * s ** 2).astype(float)
+        c = risk.certify_from_train(s_tr, w_tr, s, w, alpha, delta, M=5, n=200)
+        assert c.delta == delta / risk.STARTS
+        if np.isfinite(c.tau):
+            kept_any += 1
+            viol += true_risk(c.tau) > alpha
+    assert kept_any >= 118 and viol / 120 <= 0.08

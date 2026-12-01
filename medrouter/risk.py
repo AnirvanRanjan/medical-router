@@ -105,6 +105,26 @@ def certify_multistart(scores, wrong, grids, alpha: float = 0.10, delta: float =
     return max(certs, key=lambda c: c.tau)
 
 
+STARTS = 3   # fixed sequences per certificate, each at delta / STARTS (see certify_multistart)
+
+
+def start_grids(train_scores, train_wrong, alpha: float, n: int = 400, starts: int = STARTS) -> list[np.ndarray]:
+    """Threshold grids for `starts` fixed sequences, all set from the ROUTER-TRAIN split: the first
+    starts where `start_from_train` says, the others at 2/3 and 1/3 of that coverage (at least 5%)."""
+    c0 = start_from_train(train_scores, train_wrong, alpha)
+    fracs = [1.0, 2 / 3, 1 / 3][:starts] if starts <= 3 else list(np.linspace(1.0, 1 / starts, starts))
+    cov = sorted({max(0.05, round(c0 * f, 4)) for f in fracs}, reverse=True)
+    return [threshold_grid(train_scores, n, c) for c in cov]
+
+
+def certify_from_train(train_scores, train_wrong, cal_scores, cal_wrong, alpha: float = 0.10, delta: float = 0.05,
+                       M: int = 50, starts: int = STARTS, n: int = 400) -> Certificate:
+    """The certificate used throughout: grids from the router-train split, multi-start Learn-then-Test
+    on the calibration split (starts = 1 is the plain single fixed sequence)."""
+    return certify_multistart(cal_scores, cal_wrong, start_grids(train_scores, train_wrong, alpha, n, starts),
+                              alpha, delta, M)
+
+
 def certify_by_group(scores, wrong, groups, taus, alpha=0.10, delta=0.05, M=50,
                      simultaneous: bool = True) -> dict[str, Certificate]:
     """One certificate per group; with `simultaneous`, each at delta / G so all hold at once."""
@@ -114,8 +134,12 @@ def certify_by_group(scores, wrong, groups, taus, alpha=0.10, delta=0.05, M=50,
     names = sorted(set(groups.tolist()))
     d = delta / len(names) if simultaneous else delta
     grid = (lambda g: taus.get(g, taus.get("*"))) if isinstance(taus, dict) else (lambda g: taus)
-    return {g: certify(np.asarray(scores)[groups == g], np.asarray(wrong)[groups == g], grid(g), alpha, d, M)
-            for g in names}
+    def one(g):
+        sc, wr, gr = np.asarray(scores)[groups == g], np.asarray(wrong)[groups == g], grid(g)
+        if isinstance(gr, list):                   # several grids: multi-start within the group
+            return certify_multistart(sc, wr, gr, alpha, d, M)
+        return certify(sc, wr, gr, alpha, d, M)
+    return {g: one(g) for g in names}
 
 
 def wilson(k: float, n: float, z: float = 1.96) -> tuple[float, float]:
