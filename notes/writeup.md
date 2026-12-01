@@ -58,6 +58,20 @@ Three sub-questions:
 - How much can be certified at α = 5%, 10%, 20%, and does a second small model help?
 - Does one global guarantee hide specialties or question types where it fails?
 
+### Related work (all checked)
+
+- **Overconfidence on medical questions:** Bentegeac et al., JMIR 2025: nine LLMs on 2,522 MedQA questions,
+  all overconfident; token probabilities predict accuracy better than stated confidence.
+- **Answer-position bias:** Zheng et al., ICLR 2024: LLMs prefer some option letters; reordering options
+  changes answers. Our reversal results are the medical version of this.
+- **Conformal prediction for multiple choice:** Kumar et al., ICML 2023 workshop: prediction sets from
+  LLM option probabilities, with coverage guarantees.
+- **Abstention in medical QA:** Machcha et al., EACL 2026 (MedAbstain benchmark).
+- **Closest, concurrent:** Wang, Wang & Yang, NeurIPS 2026 GenAI4Health workshop (ProbeGuard): certified
+  abstention from how several medical LLMs reach consensus (stratified Learn-then-Test); finds 13.4% of
+  unanimous votes on MedQA are wrong. Difference: we use one second model's agreement as a router
+  feature and study what the guarantee costs (model choice, question type, specialty, presentation).
+
 ## 2. Data and models
 
 | Dataset | Evaluated (cal + test) | Router training | Groups |

@@ -120,6 +120,48 @@ fig.savefig(OUT / "by_task.pdf", bbox_inches="tight")
 fig.savefig(OUT / "by_task.png", dpi=200, bbox_inches="tight")
 plt.close(fig)
 
+# Figure 3 (main text): stated confidence vs accuracy and vs answer stability under reversed options
+# (float32 re-run of the 6,056 cal + test questions; equal-count confidence bins)
+var = {}
+for m in MODELS:
+    pair = []
+    for v in ("original", "reversed"):
+        f = ROOT / f"data/scores/{m}_float32_{v}.parquet"
+        if not f.exists():
+            break
+        rows = pd.read_parquet(f).to_dict("records")
+        for r in rows:
+            r["logprobs"] = json.loads(r["logprobs"])
+        pair.append(model_signals(rows, table))
+    if len(pair) == 2:
+        var[m] = pair[0].merge(pair[1][["id", "choice"]], on="id", suffixes=("", "_rev"))
+if var:
+    edges, labels = [0, 0.6, 0.8, 0.9, 0.99, 1.0001], ["<.6", ".6–.8", ".8–.9", ".9–.99", "≥.99"]
+    fig, axes = plt.subplots(1, 2, figsize=(3.5, 2.05), sharey=True)
+    for ax, m in zip(axes, MODELS):
+        d = var[m]
+        band = pd.cut(d["p_chosen"], edges, right=False, labels=labels)
+        xs = np.arange(len(labels))
+        share = band.value_counts(normalize=True).reindex(labels).fillna(0).to_numpy()
+        acc = d.groupby(band, observed=False)["correct"].mean().reindex(labels).to_numpy()
+        same = (d["choice"] == d["choice_rev"]).groupby(band, observed=False).mean().reindex(labels).to_numpy()
+        ax.bar(xs, share, width=0.7, color=MODEL_COLORS[m], alpha=0.22, label="share of answers")
+        ax.plot(xs, acc, "o", color=MODEL_COLORS[m], ms=4, mec="white", mew=0.6, label="accuracy")
+        ax.plot(xs, same, "s", mfc="white", mec=MODEL_COLORS[m], mew=1.0, ms=3.6, label="same answer, options reversed")
+        ax.set_xticks(xs, labels, fontsize=6)
+        ax.set_title(MODELS[m], fontsize=7.5, color=INK)
+        ax.set_ylim(0, 1.02)
+        ax.grid(axis="y", color=GRID, lw=0.5)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.set_xlabel("stated confidence", fontsize=7)
+    axes[0].set_ylabel("share", fontsize=7)
+    axes[0].legend(frameon=False, fontsize=5.4, loc="upper left", handlelength=1.2, borderaxespad=0.1)
+    fig.tight_layout(pad=0.3, w_pad=0.6)
+    fig.savefig(OUT / "confidence_stability.pdf", bbox_inches="tight")
+    fig.savefig(OUT / "confidence_stability.png", dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
 for (m, kind, a), e in sorted(points.items()):
     print(f"{m:12s} {kind:15s} α={a:.2f}: coverage {e['coverage']:.3f} risk {e['risk']:.3f}")
 print(f"wrote {OUT}")
