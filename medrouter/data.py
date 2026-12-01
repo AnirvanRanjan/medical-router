@@ -310,10 +310,14 @@ def build_holdout(sources: dict[str, list[dict]], main: pd.DataFrame, *, n_medqa
 
     def pick(rows: list[dict], n: int) -> list[dict]:
         cand = [r for r in rows if r["id"] not in used_ids and key(r) not in used_keys]
+        if not cand:
+            return []
         idx = rng.choice(len(cand), size=min(n, len(cand)), replace=False)
         return [cand[i] for i in sorted(idx)]
 
     rows = pick(sources["medqa_train"], n_medqa) + pick(sources["medmcqa_train"], n_medmcqa)
+    if not rows:
+        return pd.DataFrame(columns=COLUMNS)
     df = pd.DataFrame([{**r, "pool": "holdout", "split": "holdout"} for r in rows])
     return _tag(df.drop_duplicates("id").reset_index(drop=True))
 

@@ -35,8 +35,8 @@ print("\ntasks:", df["task"].value_counts().to_dict())
 print("negated:", int(df["negated"].sum()), " numeric:", int(df["numeric"].sum()), " multi:", int(df["multi"].sum()))
 print(f"wrote {a.out} ({len(df)} questions)")
 
-if not a.no_holdout:
-    ho = build_holdout(src, df)
+ho = None if a.no_holdout else build_holdout(src, df)
+if ho is not None and len(ho):
     save_table(ho, a.holdout)
     fp = hashlib.sha256("\n".join(sorted(ho["id"])).encode()).hexdigest()[:12]
     print(f"wrote {a.holdout} ({len(ho)} questions: {ho['dataset'].value_counts().to_dict()}); fingerprint {fp}")
