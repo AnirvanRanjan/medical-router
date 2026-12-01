@@ -33,7 +33,14 @@ Main findings:
    significantly above α after correction for multiple groups. Only dermatology is (3 of 4 kept wrong).
 4. **Per-group guarantees need much more data than we have.** Certifying each of 8 merged specialty
    groups separately keeps nothing at α = 10%, even with 290–660 calibration questions per group.
-5. **The certificate holds, and with three starting points it is stable.** Over 100 random re-splits,
+5. **If the model can be chosen, choose the calibrated one.** Qwen alone, on its own confidence,
+   certifies 24.9% at 7.4% risk, about as much as rescued MedGemma, without running a second model
+   (41 ms vs 65 ms per question), and its guarantee survives reordering the options; MedGemma's does not
+   (19% risk on its kept questions when reversed) unless re-certified.
+6. **Tighter targets and serious questions need much more data.** α = 5% would need about 24,000
+   calibration questions; certifying management and diagnosis questions on their own escalates all of
+   them at α = 10%.
+7. **The certificate holds, and with three starting points it is stable.** Over 100 random re-splits,
    test risk exceeded α at most once, and the certificate kept something in 100/100 (MedGemma) and
    99/100 (Qwen). It also held at α = 10% when certified on two datasets and used on the third, but not
    at α = 20% from US to Indian exam questions.
@@ -236,6 +243,24 @@ question.
   plausible. MedGemma is 93% confident without the question.
 - **For the guarantee:** it covers questions shown with the options in one fixed order.
 
+### 4.9 More checks
+
+- **Kept answers under reordering** (`notes/kept_and_cost.md`). The router keeps the stable answers:
+  85% of MedGemma's kept answers survive reversing the options (escalated: 54%), Qwen 97% (62%). But
+  shown reversed, MedGemma's kept questions are wrong 19.0% [16.2, 22.1] of the time; Qwen's 9.4%.
+  Re-certifying on reversed-order calibration questions restores the bound (MedGemma 13.8% coverage at
+  4.5% risk, Qwen 18.3% at 5.8%).
+- **Cost.** H100, bf16, median per question: MedGemma 24 ms, Qwen 41 ms; the rescued router runs both
+  (65 ms). Qwen alone on its confidence certifies about as much (24.9% at 7.4% risk).
+- **Router-training luck** (`notes/more_checks.md`). 20 retrains (new seed, 80% of the training data):
+  MedGemma coverage at α = 10% median 19.8% [13.1, 22.4], never empty, never above α. The headline
+  22.5% is at the upper end; report about 20%.
+- **α = 5%** needs roughly 24,000 calibration questions for MedGemma's router to certify reliably (8× what
+  we have), for at most 10–12% coverage; Qwen's confidence is not reliable even at 48,000.
+- **Serious errors.** Certifying management + diagnosis separately (two groups at δ/2) escalates all of
+  them at α = 10%, for both models; counting their errors double leaves MedGemma nothing. At α = 20% both
+  versions keep serious questions at 9–11% error.
+
 ## 5. Limitations
 
 - **Exam questions are not patients.** Multiple-choice benchmarks with a single correct option, shown
@@ -245,6 +270,8 @@ question.
   about 5 points above simple answer-pattern baselines.
 - **Shift.** The guarantee held across datasets at α = 10% but not at α = 20% from MedQA/PubMedQA to
   MedMCQA: recalibrate for a new population.
+- **One presentation.** A certificate holds for the option order it was certified on; MedGemma's does
+  not survive reordering without re-certification.
 - **Only two small models and no large model.** The other side of routing, what escalation costs and
   how often a large model fixes the error, is not measured here.
 - **Task tags are rule-based.** About half of the questions are short fact recall with no clinical
@@ -254,7 +281,9 @@ question.
 
 - Add a frontier model to measure how much of the escalated work it gets right and at what cost.
 - More calibration data per specialty (e.g. MedMCQA train held out for calibration) to make
-  group-conditional guarantees useful.
+  group-conditional guarantees and α = 5% useful.
+- The final held-out test (`gpu/holdout.sh`, `scripts/10_holdout.py`): 5,000 unused questions, scored
+  once with everything frozen.
 - Certify under option permutation (e.g. average over orders) so the guarantee does not depend on one
   presentation.
 - Free-text clinical questions, where the "letter probability" signal is not available.

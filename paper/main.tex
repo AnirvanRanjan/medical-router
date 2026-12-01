@@ -29,7 +29,9 @@ with at least 90\% confidence, and stays 97\% confident in answers that change 4
 options are reordered. On its own signals nothing can be certified at $\alpha = 10\%$. Adding a second
 small model's signals rescues it: MedGemma can then answer 22.5\% of test questions at $\alpha = 10\%$
 (observed risk 6.6\%), and does so in all of 100 random re-splits. Certifying each specialty group
-separately keeps nothing at $\alpha = 10\%$, even with 290--660 calibration questions per group.
+separately keeps nothing at $\alpha = 10\%$, and $\alpha = 5\%$ would need about 24{,}000 calibration
+questions. If the model can be chosen, the better-calibrated general model alone certifies as much, at
+lower cost, and keeps its guarantee when the options are reordered.
 \end{abstract}
 
 \section{Introduction}
@@ -151,7 +153,12 @@ gain is not luck of the split: across 100 random calibration/test re-splits it i
 confident certifies nothing at $\alpha = 10\%$. The two models agree on 59\% of test questions and are
 then right 75.1\% of the time; when they disagree, MedGemma is right only 26.7\% of the time. Qwen
 disagrees with 66\% (770 of 1{,}165) of MedGemma's confidently wrong test answers. For Qwen itself,
-which is well calibrated, the learned routers add nothing over plain confidence.
+which is well calibrated, the learned routers add nothing over plain confidence. Retraining the router 20
+times (new seed, 80\% of its training data) moves MedGemma's coverage between 13\% and 22\% (median
+19.8\%) without ever exceeding $\alpha$, so the headline 22.5\% is at the upper end. The rescue has a
+price: both models run on every question (65 ms vs 24 ms per question on an H100), and Qwen alone, on its
+own confidence, certifies 24.9\% at 7.4\% risk. Making an overconfident model usable is possible; choosing
+the calibrated one is simpler.
 
 \begin{figure}[t]
 \centering
@@ -173,14 +180,19 @@ questions. Read by question type (Figure~\ref{fig:task}), management questions (
 locally, and USMLE Step~2\&3 clinical questions 11.6\% and 13.6\%. None of these is significantly above
 $\alpha$ (one-sided exact binomial tests, Benjamini--Hochberg at $q = 0.10$ within each family); the
 only significant exceedance is dermatology (3 of 4 kept answers wrong, for both models). So these are
-warnings, not failures, but the clinically weightiest questions are where the margin is thinnest.
+warnings, not failures, but the clinically weightiest questions are where the margin is thinnest:
+certifying management and diagnosis questions separately from the rest (two groups at $\delta/2$)
+escalates \emph{all} of them at $\alpha = 10\%$ for both models, and counting their errors double
+leaves MedGemma nothing to keep (Appendix~\ref{app:more}).
 
 \paragraph{Per-group guarantees are expensive.} Certifying each of 8 specialty groups separately (24
 subjects merged by curriculum phase, 289--659 calibration questions each, $\delta/8$) keeps
 \emph{nothing} in any group at $\alpha = 10\%$, for either model. At $\alpha = 20\%$, three groups
 certify for MedGemma (overall coverage 12.5\% vs 40.9\% with one threshold) and two for Qwen (11.8\% vs
 47.8\%). Guarantees that hold for every specialty need thousands of labelled questions per specialty,
-not hundreds.
+not hundreds. The same holds for a tighter target: resampling suggests $\alpha = 5\%$ needs about 24{,}000
+calibration questions for MedGemma's router to certify reliably (8$\times$ ours), for at most 10--12\%
+coverage; even 48{,}000 is not always enough on Qwen's confidence.
 
 \paragraph{Stability and shift.} Over 100 random re-splits, test risk exceeded $\alpha$ in at most 1 of
 100 for the certified router, and the three starting points removed the empty certificates of a single
@@ -188,7 +200,11 @@ sequence (10/100 re-splits keeping nothing at $\alpha = 10\%$, now 0/100 for Med
 Qwen) at a cost of 1--2 points of median coverage (Appendix~\ref{app:stability}). Certifying on two
 datasets and deploying on the third, observed risk stayed below $\alpha = 10\%$ in all six cases; at
 $\alpha = 20\%$, a threshold certified on MedQA and PubMedQA reached 20--24\% risk on MedMCQA. The
-guarantee does not carry over from US to Indian exam questions without recalibration.
+guarantee does not carry over from US to Indian exam questions without recalibration. Nor does it carry
+over to a new presentation: the router keeps the stable answers (85\% of MedGemma's kept answers survive
+reversing the options, against 54\% of the escalated ones), but shown reversed, MedGemma's kept questions
+are wrong 19.0\% of the time; Qwen's stay at 9.4\%. Re-certifying on reversed-order calibration questions
+restores the bound for both (Appendix~\ref{app:order}).
 
 \section{Limitations and conclusion}
 
@@ -200,9 +216,10 @@ not measure what escalation costs or how often a larger model fixes the error. T
 keyword rules.
 
 Within these limits, the results suggest three practical rules for deploying small models in medicine:
-do not assume the domain-tuned model is the safer one; check calibration before trusting confidence,
-and use a second model's agreement when it fails; and report risk by question type and by source,
-because an average guarantee can hide the questions that matter most and need not transfer.
+do not assume the domain-tuned model is the safer one, and prefer the calibrated one when there is a
+choice; check calibration before trusting confidence, and use a second model's agreement when it fails;
+and re-certify for every new population or presentation, reporting risk by question type, because an
+average guarantee can hide the questions that matter most and need not transfer.
 
 \bibliography{refs}
 \bibliographystyle{iclr2027_conference}
@@ -288,7 +305,61 @@ datasets for both models, so on MedMCQA it is largely explained by answer patter
 5 points above them, consistent with some memorisation or option plausibility. The float32 original-order
 run agrees with the main bf16 run on 99.1\% (MedGemma) and 98.1\% (Qwen) of answers.
 
+\paragraph{Kept answers under reversal} (router learned + second, $\alpha = 10\%$, threshold from the
+original-order calibration split):
+
+\begin{center}\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Model & Kept & Same option (kept / escalated) & Risk kept, original & Risk kept, reversed [95\% CI] & Re-certified in reversed order: coverage (risk) \\
+\midrule
+MedGemma-4B & 680 & 85.1\% / 54.0\% & 6.8\% & 19.0\% [16.2, 22.1] & 13.8\% (4.5\%) \\
+Qwen3.5-4B & 733 & 97.0\% / 62.0\% & 7.5\% & 9.4\% [7.5, 11.7] & 18.3\% (5.8\%) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\section{More checks}\label{app:more}
+
+\paragraph{Router-training luck.} 20 retrains (new seed, 80\% subsample of the router-training split),
+same calibration and test splits, router learned + second, $\alpha = 10\%$: MedGemma coverage median
+19.8\% [13.1, 22.4\%], never empty, test risk at most 7.5\%; Qwen 22.1\% [18.2, 24.2\%], at most 8.5\%.
+No retrain exceeded $\alpha$.
+
+\paragraph{Calibration size for $\alpha = 5\%$.} Calibration sets of $n$ questions drawn with
+replacement from the 6{,}056 pooled calibration + test questions, certified at 5\%, read on the pool
+(20 draws each). MedGemma (learned + second) certified something in 2, 3, 12, 20, 20 of 20 draws at
+$n$ = 3k, 6k, 12k, 24k, 48k, with median coverage 9--12\% (best possible at 5\% risk: 15.7\%); Qwen
+(confidence) in 0, 2, 5, 9, 17 of 20 (best possible 16.5\%). Sizes above 6{,}056 reuse questions, so
+these are approximations.
+
+\paragraph{Serious errors.} With management and diagnosis as serious questions, $\alpha = 10\%$:
+
+\begin{center}\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Model & Certificate & Coverage & Serious: kept, error rate & Other: kept, error rate \\
+\midrule
+MedGemma-4B & error rate (main) & 22.5\% & 156, 9.6\% & 524, 5.7\% \\
+ & serious errors count double & 0\% & -- & -- \\
+ & two groups at $\delta/2$ & 16.6\% & 0, -- & 503, 5.6\% \\
+Qwen3.5-4B (confidence) & error rate (main) & 24.9\% & 116, 4.3\% & 638, 8.0\% \\
+ & serious errors count double & 24.3\% & 114, 3.5\% & 623, 8.0\% \\
+ & two groups at $\delta/2$ & 15.8\% & 0, -- & 478, 6.3\% \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+At $\alpha = 20\%$ both alternatives keep serious questions (MedGemma: 233 at 9.4\% and 178 at
+10.7\%). The weight of 2 is a stated choice, not a clinical fact.
+
+\paragraph{Cost.} Median time per question on an H100 (bf16): MedGemma 24 ms, Qwen 41 ms; the rescued
+MedGemma router runs both (65 ms).
+
 Code and all numbers: \texttt{scripts/04\_analyse.py}, \texttt{06\_robustness.py},
-\texttt{07\_variants.py}, \texttt{paper/make\_figures.py} (repository withheld for review).
+\texttt{07\_variants.py}, \texttt{09\_kept\_and\_cost.py}, \texttt{11\_more\_checks.py},
+\texttt{paper/make\_figures.py} (repository withheld for review).
 
 \end{document}
