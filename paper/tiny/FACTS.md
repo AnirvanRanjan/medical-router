@@ -86,10 +86,10 @@ Numbers only, checked against `notes/risk_report.md`, `notes/results.json`, `not
 
 ## Final held-out test (5,000 unused MedQA/MedMCQA train questions, scored once, frozen)
 - All certified thresholds within α
-- MedGemma l+s: α=10% 27.3% coverage, 4.3% risk [3.3, 5.5]; α=20% 46.6%, 9.8%
+- MedGemma l+s: α=10% 28.6% coverage, 4.5% risk [3.5, 5.7]; α=20% 46.7%, 9.9%
 - Qwen confidence: α=10% 25.0%, 4.2% [3.3, 5.5]; α=20% 53.3%, 13.6%
 - Accuracy MedGemma 62.8%, Qwen 67.3%; MedGemma 84.6% of errors at conf ≥ 0.9, ECE 0.34 (Qwen 5.1%, 0.05)
-- Routers refitted on Mac with scikit-learn 1.8 (learned-router coverage ±1–2 pts vs main tables)
+- Qwen l+s: α=10% 30.2%, 4.7% [3.7, 5.9]; α=20% 52.6%, 11.3%
 
 ## 4-bit vs bf16 (180 pilot questions)
 - MedGemma 60.6 → 61.7%, same answer 88.9%, flips 7/9, p = 0.80, ECE 0.35 / 0.35

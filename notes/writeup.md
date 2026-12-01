@@ -264,13 +264,12 @@ question.
 ### 4.10 Final held-out test (`notes/holdout.md`)
 
 5,000 unused MedQA / MedMCQA training questions, scored once with everything frozen (float32, Kaggle
-T4 x2; routers refitted on the Mac with scikit-learn 1.8, which moves learned-router coverage by 1–2
-points; the confidence router is identical). **Every certified threshold stayed within α.**
+T4 x2; same routers and thresholds as the main tables). **Every certified threshold stayed within α.**
 
 | | α | Held-out coverage | Held-out risk [95% CI] |
 |---|---|---|---|
-| MedGemma, learned + second | 10% | 27.3% | 4.3% [3.3, 5.5] |
-| MedGemma, learned + second | 20% | 46.6% | 9.8% [8.6, 11.1] |
+| MedGemma, learned + second | 10% | 28.6% | 4.5% [3.5, 5.7] |
+| MedGemma, learned + second | 20% | 46.7% | 9.9% [8.7, 11.1] |
 | Qwen, confidence | 10% | 25.0% | 4.2% [3.3, 5.5] |
 | Qwen, confidence | 20% | 53.3% | 13.6% [12.3, 14.9] |
 

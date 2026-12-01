@@ -209,8 +209,8 @@ restores the bound for both (Appendix~\ref{app:order}).
 
 \paragraph{Final held-out test.} After every choice above was frozen, both models scored 5{,}000 unused
 MedQA and MedMCQA training questions once (float32, two T4 GPUs). Every certified threshold stayed within
-$\alpha$: at $\alpha = 10\%$, MedGemma with the second model kept 27.3\% at 4.3\% risk [3.3, 5.5], and
-Qwen on its own confidence 25.0\% at 4.2\% [3.3, 5.5]; at $\alpha = 20\%$, 46.6\% at 9.8\% and 53.3\% at
+$\alpha$: at $\alpha = 10\%$, MedGemma with the second model kept 28.6\% at 4.5\% risk [3.5, 5.7], and
+Qwen on its own confidence 25.0\% at 4.2\% [3.3, 5.5]; at $\alpha = 20\%$, 46.7\% at 9.9\% and 53.3\% at
 13.6\%. MedGemma stayed overconfident (84.6\% of its errors at confidence $\ge 0.9$, ECE 0.34;
 Qwen: 5.1\%, 0.05). These questions come from the training splits and both models are more accurate on
 them (62.8\% and 67.3\%), so observed risk is lower than on the test split (Appendix~\ref{app:holdout}).
@@ -370,9 +370,8 @@ MedGemma router runs both (65 ms).
 \section{Held-out test}\label{app:holdout}
 
 5{,}000 MedQA and MedMCQA training questions not used anywhere else (no overlap by id or, for MedMCQA, by
-normalised question and options), scored once after all choices were frozen. Routers refitted from the
-router-training split on the author's machine (scikit-learn 1.8), which moves the learned routers' test
-coverage by 1--2 points relative to the main tables; the confidence router is identical.
+normalised question and options), scored once after all choices were frozen, with the same routers and
+thresholds as in the main tables.
 
 \begin{center}\small
 \resizebox{\linewidth}{!}{%
@@ -381,12 +380,12 @@ coverage by 1--2 points relative to the main tables; the confidence router is id
 Model & Router & $\alpha$ & Test: coverage (risk) & Held-out: coverage & Held-out risk [95\% CI] \\
 \midrule
 MedGemma-4B & confidence & 20\% & 7.1\% (11.7\%) & 9.0\% & 8.0\% [5.8, 10.9] \\
- & learned + second & 10\% & 21.3\% (6.5\%) & 27.3\% & 4.3\% [3.3, 5.5] \\
- & learned + second & 20\% & 40.6\% (13.3\%) & 46.6\% & 9.8\% [8.6, 11.1] \\
+ & learned + second & 10\% & 22.5\% (6.6\%) & 28.6\% & 4.5\% [3.5, 5.7] \\
+ & learned + second & 20\% & 40.9\% (13.8\%) & 46.7\% & 9.9\% [8.7, 11.1] \\
 Qwen3.5-4B & confidence & 10\% & 24.9\% (7.4\%) & 25.0\% & 4.2\% [3.3, 5.5] \\
  & confidence & 20\% & 50.9\% (16.3\%) & 53.3\% & 13.6\% [12.3, 14.9] \\
- & learned + second & 10\% & 23.6\% (7.3\%) & 29.8\% & 4.5\% [3.6, 5.7] \\
- & learned + second & 20\% & 47.7\% (15.0\%) & 52.8\% & 11.2\% [10.1, 12.5] \\
+ & learned + second & 10\% & 24.2\% (7.5\%) & 30.2\% & 4.7\% [3.7, 5.9] \\
+ & learned + second & 20\% & 47.8\% (14.3\%) & 52.6\% & 11.3\% [10.1, 12.5] \\
 \bottomrule
 \end{tabular}}
 \end{center}
