@@ -43,6 +43,8 @@ ap.add_argument("--variant", choices=("original", "reversed", "no_question"), de
 ap.add_argument("--eval-only", action="store_true", help="score only the cal and test questions")
 ap.add_argument("--dtype", default="bfloat16", help="hf backend: bfloat16 (H100) or float32 (T4)")
 ap.add_argument("--device", default=None, help="hf backend: cuda, cpu, or auto (split over all GPUs)")
+ap.add_argument("--suffix", default="", help="appended to the output name, e.g. _bfloat16_holdout for the "
+                "held-out table (python3 scripts/03_score.py --table data/questions_holdout.parquet --suffix ...)")
 a = ap.parse_args()
 
 df = load_table(a.table)
@@ -84,6 +86,7 @@ a.out_dir.mkdir(parents=True, exist_ok=True)
 suffix = "_pilot" if a.limit else ""
 if a.variant:
     suffix += f"_{a.dtype}_{a.variant}"
+suffix += a.suffix
 out = a.out_dir / f"{a.model}{suffix}.parquet"
 pd.DataFrame([{**r, "logprobs": json.dumps(r["logprobs"])} for r in rows]).to_parquet(out, index=False)
 out.with_suffix(".json").write_text(json.dumps({"model": a.model, "path": getattr(scorer, "path", None),

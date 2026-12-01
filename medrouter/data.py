@@ -279,14 +279,47 @@ def build_table(sources: dict[str, list[dict]], *, n_medqa_train: int = 1500, n_
     cal = _stratified_half(df.loc[ev].reset_index(drop=True), rng)
     df.loc[ev, "split"] = np.where(cal, "cal", "test")
 
+    return _tag(df)
+
+
+COLUMNS = ["id", "dataset", "pool", "split", "group", "domain", "task", "negated", "numeric", "multi", "n_options",
+           "question", "context", "options", "answer"]
+
+
+def _tag(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.copy()
     df["task"] = np.where(df["dataset"] == "pubmedqa", "research", df["question"].map(tag_task))
     df["domain"] = df["group"].map(domain)
     fl = df["question"].map(flags)
     df["negated"] = fl.map(lambda f: f["negated"])
     df["numeric"] = fl.map(lambda f: f["numeric"])
     df["n_options"] = df["options"].map(len)
-    return df[["id", "dataset", "pool", "split", "group", "domain", "task", "negated", "numeric", "multi", "n_options",
-               "question", "context", "options", "answer"]]
+    return df[COLUMNS]
+
+
+def build_holdout(sources: dict[str, list[dict]], main: pd.DataFrame, *, n_medqa: int = 2500,
+                  n_medmcqa: int = 2500, seed: int = 11) -> pd.DataFrame:
+    """A fresh test set nobody has looked at: MedQA and MedMCQA TRAIN questions that are not in the main
+    table (by id, and for MedMCQA also not duplicating any validation or main-table question by normalised
+    text + options). Split "holdout"; scored once after every method choice is frozen. PubMedQA has no
+    unused expert-labelled questions, so it is not included."""
+    rng = np.random.default_rng(seed)
+    key = lambda r: _norm(r["question"]) + "|" + _norm(" ".join(r["options"].values()))  # noqa: E731
+    used_ids = set(main["id"])
+    used_keys = {key(r) for r in main.to_dict("records")} | {key(r) for r in sources["medmcqa_validation"]}
+
+    def pick(rows: list[dict], n: int) -> list[dict]:
+        cand = [r for r in rows if r["id"] not in used_ids and key(r) not in used_keys]
+        if not cand:
+            return []
+        idx = rng.choice(len(cand), size=min(n, len(cand)), replace=False)
+        return [cand[i] for i in sorted(idx)]
+
+    rows = pick(sources["medqa_train"], n_medqa) + pick(sources["medmcqa_train"], n_medmcqa)
+    if not rows:
+        return pd.DataFrame(columns=COLUMNS)
+    df = pd.DataFrame([{**r, "pool": "holdout", "split": "holdout"} for r in rows])
+    return _tag(df.drop_duplicates("id").reset_index(drop=True))
 
 
 def save_table(df: pd.DataFrame, path: Path) -> None:

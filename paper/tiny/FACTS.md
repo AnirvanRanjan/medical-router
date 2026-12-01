@@ -62,6 +62,28 @@ Numbers only, checked against `notes/risk_report.md`, `notes/results.json`, `not
 - Options only (chance 25%): MedGemma 32.4% (confidence 0.93), Qwen 33.5% (confidence 0.56)
 - Baselines: always A 32% (MedMCQA) / 28% (MedQA); longest option 30.9% / 27.0%
 
+## Kept answers under reordering (α = 10%, learned + second)
+- Same option when reversed, kept / escalated: MedGemma 85.1% / 54.0%; Qwen 97.0% / 62.0%
+- Kept questions shown reversed: MedGemma risk 19.0% [16.2, 22.1] (vs 6.8% original); Qwen 9.4% (vs 7.5%)
+- Re-certified in reversed order: MedGemma 13.8% coverage, 4.5% risk; Qwen 18.3%, 5.8%
+
+## Cost (H100 bf16, median per question)
+- MedGemma 24 ms · Qwen 41 ms · both (rescued router) 65 ms
+- Qwen alone, confidence: 24.9% coverage at 7.4% risk (α = 10%)
+
+## Router-training luck (20 retrains, 80% subsample, α = 10%, learned + second)
+- MedGemma median 19.8% [13.1, 22.4], never empty, max risk 7.5%
+- Qwen median 22.1% [18.2, 24.2], max risk 8.5%
+
+## α = 5% calibration size (resampled, 20 draws each)
+- MedGemma l+s certifies 2/20, 3/20, 12/20, 20/20, 20/20 at 3k, 6k, 12k, 24k, 48k; coverage 9–12%; best possible 15.7%
+- Qwen confidence 0, 2, 5, 9, 17 of 20; best possible 16.5%
+
+## Serious questions (management + diagnosis), α = 10%
+- Two groups at δ/2: no serious question kept, both models (MedGemma 16.6% coverage, Qwen 15.8%)
+- Serious errors count double: MedGemma keeps nothing; Qwen 24.3% (serious 3.5% error)
+- Main certificate: MedGemma serious kept 156 at 9.6% error; Qwen 116 at 4.3%
+
 ## 4-bit vs bf16 (180 pilot questions)
 - MedGemma 60.6 → 61.7%, same answer 88.9%, flips 7/9, p = 0.80, ECE 0.35 / 0.35
 - Qwen 66.1 → 71.1%, same answer 82.2%, flips 6/15, p = 0.08, ECE 0.13 / 0.09
