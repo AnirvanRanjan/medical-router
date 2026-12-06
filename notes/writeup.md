@@ -291,6 +291,21 @@ MedGemma stays overconfident (84.6% of errors at ≥ 0.9, ECE 0.34; Qwen 5.1%, 0
 accurate on these training-split questions (62.8%, 67.3%), so observed risk is lower than on the test
 split: the guarantee is conservative here.
 
+### 4.11 Order-consistency gate (`notes/order_gate.md`)
+
+Keep a question only if the router keeps it **and** the model picks the same option with the options in
+original and reversed order (one extra forward pass); certify that rule as usual.
+
+| α = 10%, learned + second | Coverage | Risk, original | Risk, reversed |
+|---|---|---|---|
+| MedGemma, no gate | 22.5% | 6.6% | **19.0%** |
+| MedGemma, gate | 19.5% | 6.6% | 6.6% [4.9, 8.9] |
+| Qwen, no gate | 24.2% | 7.5% | 9.4% |
+| Qwen, gate | 24.3% | 7.3% | 7.3% |
+
+The gate makes MedGemma's guarantee hold in both orders for 3 points of coverage; for Qwen it is free.
+Only the reversal was tested, not other permutations.
+
 ## 5. Limitations
 
 - **Exam questions are not patients.** Multiple-choice benchmarks with a single correct option, shown
@@ -300,8 +315,9 @@ split: the guarantee is conservative here.
   about 5 points above simple answer-pattern baselines.
 - **Shift.** The guarantee held across datasets at α = 10% but not at α = 20% from MedQA/PubMedQA to
   MedMCQA: recalibrate for a new population.
-- **One presentation.** A certificate holds for the option order it was certified on; MedGemma's does
-  not survive reordering without re-certification.
+- **One presentation.** Without the order gate a certificate holds only for the option order it was
+  certified on (MedGemma's does not survive reversal); with the gate it holds for both tested orders, but
+  other permutations were not tested.
 - **Only two small models and no large model.** The other side of routing, what escalation costs and
   how often a large model fixes the error, is not measured here.
 - **Task tags are rule-based.** About half of the questions are short fact recall with no clinical

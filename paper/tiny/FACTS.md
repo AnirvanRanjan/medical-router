@@ -67,6 +67,11 @@ Numbers only, checked against `notes/risk_report.md`, `notes/results.json`, `not
 - Kept questions shown reversed: MedGemma risk 19.0% [16.2, 22.1] (vs 6.8% original); Qwen 9.4% (vs 7.5%)
 - Re-certified in reversed order: MedGemma 13.8% coverage, 4.5% risk; Qwen 18.3%, 5.8%
 
+## Order-consistency gate (keep only if same option in both orders; α = 10%, learned + second)
+- MedGemma: 19.5% coverage, 6.6% risk in original AND reversed order (no gate: 22.5%, reversed 19.0%)
+- Qwen: 24.3%, 7.3% in both (no gate: 24.2%, reversed 9.4%)
+- α = 20%: MedGemma 34.7%, 13.5% / 13.6% (no gate: reversed 28.6%)
+
 ## Cost (H100 bf16, median per question)
 - MedGemma 24 ms · Qwen 41 ms · both (rescued router) 65 ms
 - Qwen alone, confidence: 24.9% coverage at 7.4% risk (α = 10%)

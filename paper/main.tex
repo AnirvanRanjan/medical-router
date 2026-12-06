@@ -67,7 +67,8 @@ nor whether the answer survives reordering the options, nor whether it has seen 
 \item A second small model is enough to rescue it: agreement between two models is an error signal the
 overconfident model cannot produce about itself.
 \item The certificate is valid across 100 re-splits, under a change of dataset at $\alpha = 10\%$ and on
-5{,}000 fresh held-out questions, but it is tied to one presentation of the options, and guarantees that
+5{,}000 fresh held-out questions; it is tied to one presentation of the options unless answers are
+checked for consistency across orders, which restores it for one extra pass; and guarantees that
 hold per specialty, for serious questions, or at $\alpha = 5\%$ cost most or all coverage at realistic
 calibration sizes.
 \end{enumerate}
@@ -209,7 +210,9 @@ datasets and used on the third, risk stayed below $\alpha = 10\%$ in all six cas
 20\%$ a threshold from MedQA and PubMedQA reached 20--24\% on MedMCQA. Nor does the guarantee carry over
 to a new presentation: the router keeps stable answers (85\% of MedGemma's kept answers survive reversing
 the options, vs 54\% of escalated ones), yet shown reversed they are wrong 19.0\% of the time (Qwen:
-9.4\%). Re-certifying in the new order restores the bound (Appendix~\ref{app:order}).
+9.4\%). An order check fixes this for one extra forward pass: keeping only questions whose answer is the
+same in both orders, and certifying that rule, MedGemma keeps 19.5\% at 6.6\% risk in \emph{both} orders
+(Qwen: 24.3\%, 7.3\%; Appendix~\ref{app:order}).
 
 \paragraph{Final held-out test.} After every choice above was frozen, both models scored 5{,}000 unused
 MedQA and MedMCQA training questions once (float32, two T4 GPUs). Every certified threshold stayed within
@@ -222,13 +225,14 @@ than on the test split (Appendix~\ref{app:holdout}).
 \section{Limitations and conclusion}
 
 Exam questions are not patients, and the guarantee covers new questions like these, in one option
-order. The benchmarks are public and may be in the training data (without the question, the models are
+order (two with the order check; other permutations untested). The benchmarks are public and may be in the training data (without the question, the models are
 about 5 points above simple answer patterns on MedQA; Appendix~\ref{app:order}). Thinking was disabled;
 two small models only, with no large model to escalate to; task tags come from keyword rules.
 
 Three practical rules follow: do not assume the domain-tuned model is the safer one, and prefer the
 calibrated one; when confidence is not calibrated, a second model's agreement can stand in; and
-re-certify for every new population or presentation, reporting risk by question type.
+check answers across option orders and re-certify for every new population, reporting risk by question
+type.
 
 \paragraph{Ethics statement.} This is a study of benchmark exam questions, not a clinical tool: no
 patient data were used, no system was deployed, and a guarantee on exam questions says nothing about
@@ -352,6 +356,32 @@ Qwen3.5-4B & 733 & 97.0\% / 62.0\% & 7.5\% & 9.4\% [7.5, 11.7] & 18.3\% (5.8\%) 
 \end{tabular}}
 \end{center}
 
+\paragraph{Order-consistency gate} (keep only if the router keeps the question and the model picks the
+same option in both orders; certified on the calibration split, read on test):
+
+\begin{center}\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllcccc}
+\toprule
+Model & Router & $\alpha$ & Gate & Coverage & Risk, original order & Risk, options reversed [95\% CI] \\
+\midrule
+MedGemma-4B & learned + second & 10\% & no & 22.5\% & 6.6\% & 19.0\% [16.2, 22.1] \\
+ & & 10\% & yes & 19.5\% & 6.6\% & 6.6\% [4.9, 8.9] \\
+ & & 20\% & no & 40.9\% & 13.8\% & 28.6\% [26.2, 31.2] \\
+ & & 20\% & yes & 34.7\% & 13.5\% & 13.6\% [11.7, 15.8] \\
+ & confidence & 20\% & yes & 12.3\% & 11.0\% & 11.0\% [8.2, 14.6] \\
+Qwen3.5-4B & confidence & 10\% & no & 24.9\% & 7.4\% & 8.4\% [6.6, 10.5] \\
+ & & 10\% & yes & 25.7\% & 7.2\% & 7.2\% [5.6, 9.2] \\
+ & & 20\% & no & 50.9\% & 16.3\% & 20.7\% [18.7, 22.8] \\
+ & & 20\% & yes & 53.2\% & 17.7\% & 17.7\% [15.9, 19.6] \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+A kept answer is the same option in both orders, so it is right or wrong in both; only the reversal was
+tested, not other permutations. For Qwen the gate costs nothing, because its confident answers are
+already stable.
+
 \section{More checks}\label{app:more}
 
 \paragraph{Router-training luck.} 20 retrains (new seed, 80\% subsample of the router-training split),
@@ -417,7 +447,7 @@ Nothing was certified at $\alpha = 5\%$, and MedGemma's confidence and learned r
 $\alpha = 10\%$, as on the test split. Held-out accuracy: MedGemma 62.8\%, Qwen 67.3\%.
 
 Code and all numbers: \texttt{scripts/04\_analyse.py}, \texttt{06\_robustness.py},
-\texttt{07\_variants.py}, \texttt{09\_kept\_and\_cost.py}, \texttt{10\_holdout.py}, \texttt{11\_more\_checks.py},
+\texttt{07\_variants.py}, \texttt{09\_kept\_and\_cost.py}, \texttt{10\_holdout.py}, \texttt{11\_more\_checks.py}, \texttt{12\_order\_gate.py},
 \texttt{paper/make\_figures.py} (repository withheld for review).
 
 \end{document}
