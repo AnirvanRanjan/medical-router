@@ -5,4 +5,4 @@
 *.fls
 *.log
 *.out
-png/
+png*/

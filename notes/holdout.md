@@ -22,17 +22,17 @@
 | medgemma-4b | confidence | 20% | 7.1% (11.7%) | 9.0% | 8.0% [5.8%, 10.9%] | yes | medmcqa 6.9% (331 kept); medqa 10.8% (120 kept) |
 | medgemma-4b | learned | 5% | 0.0% (–) | 0.0% | – [–, –] | – | medmcqa – (0 kept); medqa – (0 kept) |
 | medgemma-4b | learned | 10% | 0.0% (–) | 0.0% | – [–, –] | – | medmcqa – (0 kept); medqa – (0 kept) |
-| medgemma-4b | learned | 20% | 6.9% (12.9%) | 7.7% | 6.5% [4.4%, 9.4%] | yes | medmcqa 3.8% (210 kept); medqa 9.8% (174 kept) |
+| medgemma-4b | learned | 20% | 9.3% (14.9%) | 10.4% | 7.5% [5.6%, 10.1%] | yes | medmcqa 6.1% (278 kept); medqa 9.2% (240 kept) |
 | medgemma-4b | learned+second | 5% | 0.0% (–) | 0.0% | – [–, –] | – | medmcqa – (0 kept); medqa – (0 kept) |
-| medgemma-4b | learned+second | 10% | 21.3% (6.5%) | 27.3% | 4.3% [3.3%, 5.5%] | yes | medmcqa 3.2% (662 kept); medqa 5.3% (701 kept) |
-| medgemma-4b | learned+second | 20% | 40.6% (13.3%) | 46.6% | 9.8% [8.6%, 11.1%] | yes | medmcqa 8.9% (1161 kept); medqa 10.7% (1169 kept) |
+| medgemma-4b | learned+second | 10% | 22.5% (6.6%) | 28.6% | 4.5% [3.5%, 5.7%] | yes | medmcqa 3.3% (702 kept); medqa 5.6% (728 kept) |
+| medgemma-4b | learned+second | 20% | 40.9% (13.8%) | 46.7% | 9.9% [8.7%, 11.1%] | yes | medmcqa 9.0% (1171 kept); medqa 10.7% (1163 kept) |
 | qwen3.5-4b | confidence | 5% | 0.0% (–) | 0.0% | – [–, –] | – | medmcqa – (0 kept); medqa – (0 kept) |
 | qwen3.5-4b | confidence | 10% | 24.9% (7.4%) | 25.0% | 4.2% [3.3%, 5.5%] | yes | medmcqa 4.2% (746 kept); medqa 4.4% (505 kept) |
 | qwen3.5-4b | confidence | 20% | 50.9% (16.3%) | 53.3% | 13.6% [12.3%, 14.9%] | yes | medmcqa 13.4% (1385 kept); medqa 13.8% (1279 kept) |
 | qwen3.5-4b | learned | 5% | 0.0% (–) | 0.0% | – [–, –] | – | medmcqa – (0 kept); medqa – (0 kept) |
-| qwen3.5-4b | learned | 10% | 24.6% (7.7%) | 29.8% | 5.9% [4.8%, 7.2%] | yes | medmcqa 4.2% (687 kept); medqa 7.4% (801 kept) |
-| qwen3.5-4b | learned | 20% | 48.2% (15.8%) | 53.8% | 14.3% [13.0%, 15.7%] | yes | medmcqa 11.6% (1255 kept); medqa 16.7% (1434 kept) |
+| qwen3.5-4b | learned | 10% | 22.9% (8.1%) | 28.6% | 5.6% [4.5%, 6.9%] | yes | medmcqa 4.1% (658 kept); medqa 6.8% (774 kept) |
+| qwen3.5-4b | learned | 20% | 47.1% (15.6%) | 53.4% | 14.2% [12.9%, 15.5%] | yes | medmcqa 11.2% (1244 kept); medqa 16.8% (1424 kept) |
 | qwen3.5-4b | learned+second | 5% | 0.0% (–) | 0.0% | – [–, –] | – | medmcqa – (0 kept); medqa – (0 kept) |
-| qwen3.5-4b | learned+second | 10% | 23.6% (7.3%) | 29.8% | 4.5% [3.6%, 5.7%] | yes | medmcqa 2.9% (701 kept); medqa 5.9% (791 kept) |
-| qwen3.5-4b | learned+second | 20% | 47.7% (15.0%) | 52.8% | 11.2% [10.1%, 12.5%] | yes | medmcqa 9.7% (1304 kept); medqa 12.6% (1336 kept) |
+| qwen3.5-4b | learned+second | 10% | 24.2% (7.5%) | 30.2% | 4.7% [3.7%, 5.9%] | yes | medmcqa 3.3% (720 kept); medqa 5.9% (791 kept) |
+| qwen3.5-4b | learned+second | 20% | 47.8% (14.3%) | 52.6% | 11.3% [10.1%, 12.5%] | yes | medmcqa 9.6% (1296 kept); medqa 12.9% (1336 kept) |
 

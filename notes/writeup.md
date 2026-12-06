@@ -58,6 +58,20 @@ Three sub-questions:
 - How much can be certified at α = 5%, 10%, 20%, and does a second small model help?
 - Does one global guarantee hide specialties or question types where it fails?
 
+### Related work (all checked)
+
+- **Overconfidence on medical questions:** Bentegeac et al., JMIR 2025: nine LLMs on 2,522 MedQA questions,
+  all overconfident; token probabilities predict accuracy better than stated confidence.
+- **Answer-position bias:** Zheng et al., ICLR 2024: LLMs prefer some option letters; reordering options
+  changes answers. Our reversal results are the medical version of this.
+- **Conformal prediction for multiple choice:** Kumar et al., ICML 2023 workshop: prediction sets from
+  LLM option probabilities, with coverage guarantees.
+- **Abstention in medical QA:** Machcha et al., EACL 2026 (MedAbstain benchmark).
+- **Closest, concurrent:** Wang, Wang & Yang, NeurIPS 2026 GenAI4Health workshop (ProbeGuard): certified
+  abstention from how several medical LLMs reach consensus (stratified Learn-then-Test); finds 13.4% of
+  unanimous votes on MedQA are wrong. Difference: we use one second model's agreement as a router
+  feature and study what the guarantee costs (model choice, question type, specialty, presentation).
+
 ## 2. Data and models
 
 | Dataset | Evaluated (cal + test) | Router training | Groups |
@@ -261,6 +275,37 @@ question.
   them at α = 10%, for both models; counting their errors double leaves MedGemma nothing. At α = 20% both
   versions keep serious questions at 9–11% error.
 
+### 4.10 Final held-out test (`notes/holdout.md`)
+
+5,000 unused MedQA / MedMCQA training questions, scored once with everything frozen (float32, Kaggle
+T4 x2; same routers and thresholds as the main tables). **Every certified threshold stayed within α.**
+
+| | α | Held-out coverage | Held-out risk [95% CI] |
+|---|---|---|---|
+| MedGemma, learned + second | 10% | 28.6% | 4.5% [3.5, 5.7] |
+| MedGemma, learned + second | 20% | 46.7% | 9.9% [8.7, 11.1] |
+| Qwen, confidence | 10% | 25.0% | 4.2% [3.3, 5.5] |
+| Qwen, confidence | 20% | 53.3% | 13.6% [12.3, 14.9] |
+
+MedGemma stays overconfident (84.6% of errors at ≥ 0.9, ECE 0.34; Qwen 5.1%, 0.05). Both models are more
+accurate on these training-split questions (62.8%, 67.3%), so observed risk is lower than on the test
+split: the guarantee is conservative here.
+
+### 4.11 Order-consistency gate (`notes/order_gate.md`)
+
+Keep a question only if the router keeps it **and** the model picks the same option with the options in
+original and reversed order (one extra forward pass); certify that rule as usual.
+
+| α = 10%, learned + second | Coverage | Risk, original | Risk, reversed |
+|---|---|---|---|
+| MedGemma, no gate | 22.5% | 6.6% | **19.0%** |
+| MedGemma, gate | 19.5% | 6.6% | 6.6% [4.9, 8.9] |
+| Qwen, no gate | 24.2% | 7.5% | 9.4% |
+| Qwen, gate | 24.3% | 7.3% | 7.3% |
+
+The gate makes MedGemma's guarantee hold in both orders for 3 points of coverage; for Qwen it is free.
+Only the reversal was tested, not other permutations.
+
 ## 5. Limitations
 
 - **Exam questions are not patients.** Multiple-choice benchmarks with a single correct option, shown
@@ -270,8 +315,9 @@ question.
   about 5 points above simple answer-pattern baselines.
 - **Shift.** The guarantee held across datasets at α = 10% but not at α = 20% from MedQA/PubMedQA to
   MedMCQA: recalibrate for a new population.
-- **One presentation.** A certificate holds for the option order it was certified on; MedGemma's does
-  not survive reordering without re-certification.
+- **One presentation.** Without the order gate a certificate holds only for the option order it was
+  certified on (MedGemma's does not survive reversal); with the gate it holds for both tested orders, but
+  other permutations were not tested.
 - **Only two small models and no large model.** The other side of routing, what escalation costs and
   how often a large model fixes the error, is not measured here.
 - **Task tags are rule-based.** About half of the questions are short fact recall with no clinical
@@ -282,8 +328,6 @@ question.
 - Add a frontier model to measure how much of the escalated work it gets right and at what cost.
 - More calibration data per specialty (e.g. MedMCQA train held out for calibration) to make
   group-conditional guarantees and α = 5% useful.
-- The final held-out test (`gpu/holdout.sh`, `scripts/10_holdout.py`): 5,000 unused questions, scored
-  once with everything frozen.
 - Certify under option permutation (e.g. average over orders) so the guarantee does not depend on one
   presentation.
 - Free-text clinical questions, where the "letter probability" signal is not available.
