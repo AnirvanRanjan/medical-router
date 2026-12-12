@@ -5,6 +5,7 @@ pyarrow>=14
 scikit-learn>=1.5        # paper numbers: scikit-learn 1.9.1, numpy 2.5.3, pandas 3.0.5
 scipy>=1.11
 matplotlib>=3.8
+openpyxl>=3.1            # reading the labelling sheet (.xlsx)
 huggingface_hub>=0.23
 pytest>=8
 # scoring the models (Apple Silicon only)

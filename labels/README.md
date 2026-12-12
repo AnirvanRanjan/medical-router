@@ -1,7 +1,8 @@
 # Hand-labelling the task tags (about 2 hours)
 
-Open `task_tags_to_label.csv` in Numbers or Excel. For each of the 150 questions, read the question
-(mostly its last sentence) and write ONE tag in the `your_tag` column. Decide from what the question
+Open `task_tags_to_label.xlsx` in Excel or Numbers (or the `.csv`). For each of the 150 questions, read
+the question (mostly its last sentence) and pick ONE tag in the yellow `your_tag` column (the .xlsx has a
+drop-down list; the second sheet repeats the guide below). Decide from what the question
 asks, not from the topic. Don't look at the rule tags or the code while labelling.
 
 | tag | the question asks for… | example |
@@ -19,7 +20,7 @@ If two fit, pick the one the question is really after (e.g. "drug of choice for 
 only if it's about the drug itself; "treatment of choice" is `management`). Short forms are accepted:
 `dx`, `mgmt`, `mech`, `pharma`, `risk`, `anatomy`, `stats`.
 
-Then save as CSV (same name) and run:
+Then save it under the same name (keep .xlsx, or save the .csv as CSV) and run:
 ```bash
 python3 scripts/08_tag_agreement.py
 ```
