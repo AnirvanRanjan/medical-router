@@ -320,8 +320,11 @@ Only the reversal was tested, not other permutations.
   other permutations were not tested.
 - **Only two small models and no large model.** The other side of routing, what escalation costs and
   how often a large model fixes the error, is not measured here.
-- **Task tags are rule-based.** About half of the questions are short fact recall with no clinical
-  task; the rest are tagged by keyword rules (hand-check: `notes/tag_agreement.md`, once labelled).
+- **Task tags are rule-based.** Against 149 hand labels (by a non-clinician, from the question wording,
+  rule tags hidden) the rules agree on 60.4%, Cohen's κ = 0.48 (moderate): reliable for diagnosis, weak
+  for risk & complications and statistics, and too ready to fall back to "recall"
+  (`notes/tag_agreement.md`). No finding depends on them: removing the tag features changes certified
+  coverage by at most 2 points (MedGemma 22.5% → 20.4% at α = 10%, within the router-retrain spread).
 
 ## 6. Next steps
 
