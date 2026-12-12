@@ -16,3 +16,16 @@ def build_prompt(question: str, options: dict[str, str], context: str = "") -> s
     else:
         head = f"{INSTRUCTION}\n\n{question.strip()}"
     return f"{head}\n{lines}\n\nReply with only {choices}. Answer:"
+
+
+def build_prompt_alt(question: str, options: dict[str, str], context: str = "") -> str:
+    """A second, differently worded prompt (robustness check only): other instruction, "(A)" labels and
+    an answer cue ending in "(". The letter read-out is the same (max over "A" and " A")."""
+    lines = "\n".join(f"({k}) {v}" for k, v in options.items())
+    if context:
+        head = ("Below is a research abstract and a question about it. Choose the single best option.\n\n"
+                f"Abstract: {context.strip()}\n\nQuestion: {question.strip()}")
+    else:
+        head = ("You are answering a question from a medical licensing exam. Read it carefully and choose "
+                f"the single best option.\n\nQuestion: {question.strip()}")
+    return f"{head}\n\n{lines}\n\nThe correct option is ("

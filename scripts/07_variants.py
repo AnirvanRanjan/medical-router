@@ -48,7 +48,7 @@ def load(path: Path) -> pd.DataFrame:
 
 runs = {}
 for p in sorted(a.scores.glob("*_*_*.parquet")):
-    if "_pilot" in p.stem:
+    if "_pilot" in p.stem or p.stem.endswith("holdout"):
         continue
     model, dtype, variant = p.stem.split("_", 2)
     runs.setdefault((model, dtype), {})[variant] = load(p)
@@ -84,6 +84,18 @@ for (model, dtype), v in sorted(runs.items()):
                "*Which position the model picks (share of questions), in each order. A position preference that "
                "survives the reversal is a bias in the model, not in the answer key.*", "",
                _md(pd.DataFrame(pos).fillna("–")), ""]
+    for var, label in (("cyclic", "options shifted by one place"), ("prompt2", "differently worded prompt")):
+        if not {"original", var} <= set(v):
+            continue
+        m = v["original"].merge(v[var], on=["id", "dataset"], suffixes=("", "_v"))
+        rows = []
+        for name, g in [("all", m)] + list(m.groupby("dataset")):
+            rows.append({"dataset": name, "n": len(g), "accuracy original": _pct(g["correct"].mean()),
+                         f"accuracy, {var}": _pct(g["correct_v"].mean()),
+                         "same option chosen": _pct((g["choice"] == g["choice_v"]).mean()),
+                         "right in both": _pct(((g["correct"] == 1) & (g["correct_v"] == 1)).mean()),
+                         f"conf. original / {var}": f"{g['p_chosen'].mean():.2f} / {g['p_chosen_v'].mean():.2f}"})
+        md += [f"### Original vs {label} (`{var}`)", "", _md(pd.DataFrame(rows)), ""]
     if "no_question" in v:
         g = v["no_question"]
         rows = []

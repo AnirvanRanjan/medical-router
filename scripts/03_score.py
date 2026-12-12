@@ -13,6 +13,9 @@ Robustness variants (scored on the eval questions only, written to <model>_<dtyp
                    back to the original letters, so `correct` is read against the original key
       no_question  options only, no question (MedQA and MedMCQA): above-chance accuracy points to
                    memorised items or answer artefacts
+      cyclic       options shifted by one place (B's text shown as A, ..., A's text shown last);
+                   probabilities mapped back to the original letters
+      prompt2      a differently worded prompt (medrouter.prompts.build_prompt_alt), same options
 
 Resumable: answers are cached in data/cache/scores.sqlite; stop with Ctrl-C and run again.
 Writes data/scores/<model>.parquet.
@@ -26,7 +29,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from medrouter.data import load_table  # noqa: E402
-from medrouter.prompts import build_prompt  # noqa: E402
+from medrouter.prompts import build_prompt, build_prompt_alt  # noqa: E402
 from medrouter.scoring import MODELS, FakeScorer, HFScorer, MLXScorer, ScoreCache, score_table  # noqa: E402
 
 ap = argparse.ArgumentParser()
@@ -38,7 +41,7 @@ ap.add_argument("--out-dir", type=Path, default=Path("data/scores"))
 ap.add_argument("--limit", type=int, default=None, help="score only the first N questions of each split (pilot)")
 ap.add_argument("--backend", choices=("auto", "mlx", "hf"), default="auto",
                 help="mlx = 4-bit on Apple Silicon; hf = bf16 transformers (GPU); auto = mlx on a Mac, else hf")
-ap.add_argument("--variant", choices=("original", "reversed", "no_question"), default=None,
+ap.add_argument("--variant", choices=("original", "reversed", "no_question", "cyclic", "prompt2"), default=None,
                 help="robustness variant (see above); output gets a _<dtype>_<variant> suffix")
 ap.add_argument("--eval-only", action="store_true", help="score only the cal and test questions")
 ap.add_argument("--dtype", default="bfloat16", help="hf backend: bfloat16 (H100) or float32 (T4)")
@@ -51,12 +54,13 @@ df = load_table(a.table)
 if a.eval_only:
     df = df[df["split"].isin(["cal", "test"])].reset_index(drop=True)
 back = None                                       # question id -> {new letter: original letter}
-if a.variant == "reversed":
+if a.variant in ("reversed", "cyclic"):
     back, new_opts = {}, []
     for qid, o in zip(df["id"], df["options"]):
         letters, texts = list(o), list(o.values())
-        new_opts.append(dict(zip(letters, texts[::-1])))
-        back[qid] = dict(zip(letters, letters[::-1]))
+        order = letters[::-1] if a.variant == "reversed" else letters[1:] + letters[:1]
+        new_opts.append(dict(zip(letters, [o[x] for x in order])))
+        back[qid] = dict(zip(letters, order))           # shown letter -> original letter
     df = df.assign(options=new_opts)
 elif a.variant == "no_question":
     df = df[df["dataset"] != "pubmedqa"].reset_index(drop=True)
@@ -76,7 +80,7 @@ cache_file = "scores_fake.sqlite" if fake else ("scores.sqlite" if isinstance(sc
                                                  "scores_hf.sqlite" if a.dtype == "bfloat16" else f"scores_hf_{a.dtype}.sqlite")
 cache = ScoreCache(a.cache or (Path("data/cache") / cache_file))
 print(f"scoring {len(df)} questions with {a.model}")
-rows = score_table(df, scorer, cache, build_prompt)
+rows = score_table(df, scorer, cache, build_prompt_alt if a.variant == "prompt2" else build_prompt)
 if back is not None:                              # report probabilities under the ORIGINAL letters
     for r in rows:
         r["logprobs"] = {back[r["id"]][k]: v for k, v in r["logprobs"].items()}
