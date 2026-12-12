@@ -29,6 +29,13 @@
 | medmcqa | 4183 | 32.2% [30.8%, 33.7%] | 25.0% | 3.8e-26 | 0.93 |
 | medqa | 1273 | 33.0% [30.5%, 35.6%] | 25.0% | 1e-10 | 0.93 |
 
+*Baselines without a model, same questions:*
+
+| dataset | always A | longest option |
+|---|---|---|
+| medmcqa | 32.2% | 30.9% |
+| medqa | 27.7% | 27.0% |
+
 ### float32 vs the main bf16 run (same questions, original order)
 
 Same answer 99.1%; accuracy 54.7% vs 54.8%; ECE 0.424 vs 0.422 (n = 6056).
@@ -59,6 +66,13 @@ Same answer 99.1%; accuracy 54.7% vs 54.8%; ECE 0.424 vs 0.422 (n = 6056).
 | all | 5456 | 33.5% [32.3%, 34.8%] | 25.0% | 3.3e-45 | 0.56 |
 | medmcqa | 4183 | 33.5% [32.1%, 34.9%] | 25.0% | 6.9e-35 | 0.55 |
 | medqa | 1273 | 33.6% [31.1%, 36.3%] | 25.0% | 3.7e-12 | 0.57 |
+
+*Baselines without a model, same questions:*
+
+| dataset | always A | longest option |
+|---|---|---|
+| medmcqa | 32.2% | 30.9% |
+| medqa | 27.7% | 27.0% |
 
 ### float32 vs the main bf16 run (same questions, original order)
 

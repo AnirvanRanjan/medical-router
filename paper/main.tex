@@ -227,7 +227,7 @@ than on the test split (Appendix~\ref{app:holdout}).
 Exam questions are not patients, and the guarantee covers new questions like these, in one option
 order (two with the order check; other permutations untested). The benchmarks are public and may be in the training data (without the question, the models are
 about 5 points above simple answer patterns on MedQA; Appendix~\ref{app:order}). Thinking was disabled;
-two small models only, with no large model to escalate to; task tags come from keyword rules.
+two small models only, with no large model to escalate to; task tags come from keyword rules ($\kappa = 0.48$ against hand labels).
 
 Three practical rules follow: do not assume the domain-tuned model is the safer one, and prefer the
 calibrated one; when confidence is not calibrated, a second model's agreement can stand in; and
@@ -256,6 +256,12 @@ bias, sensitivity, incidence, \ldots), diagnosis, management, mechanism (specifi
 ``most likely cause''), pharmacology, risk \& complications, anatomy \& localisation, then broad
 diagnosis and mechanism keywords. Questions matching no rule are \emph{recall} (49\% of MedQA and
 MedMCQA questions; mostly short MedMCQA fact questions); all PubMedQA questions are \emph{research}.
+Against 149 hand labels of a random sample (made from the question wording by a non-clinician, with the
+rule tags hidden) the rules agree on 60.4\% (Cohen's $\kappa = 0.48$): reliable for diagnosis (92\% of
+hand-labelled diagnosis questions found), weak for risk \& complications and statistics, and too ready to
+fall back to \emph{recall}. No finding depends on the tags: removing them from the learned routers
+changes certified coverage by at most 2 points (MedGemma, learned + second, $\alpha = 10\%$: 22.5\% $\to$
+20.4\%, within the spread over router retrains).
 
 \begin{figure}[h]
 \centering

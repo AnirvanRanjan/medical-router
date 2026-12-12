@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How often do the rule-based task tags agree with a person? notes/tag_agreement.md.
 
-    python3 scripts/08_tag_agreement.py                  # reads labels/task_tags_to_label.csv
+    python3 scripts/08_tag_agreement.py                  # reads labels/task_tags_to_label.xlsx (or .csv)
 
 The person's labels go in the `your_tag` column (see labels/README.md for the definitions). The rule
 tags are looked up from data/questions.parquet here, so the sheet never shows them.
@@ -18,7 +18,8 @@ from medrouter.analysis import _md, _pct  # noqa: E402
 from medrouter.data import TASKS, load_table  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--sheet", type=Path, default=Path("labels/task_tags_to_label.csv"))
+ap.add_argument("--sheet", type=Path, default=None,
+                help="filled-in sheet; default: labels/task_tags_to_label.xlsx if it has labels, else the .csv")
 ap.add_argument("--table", type=Path, default=Path("data/questions.parquet"))
 ap.add_argument("--out", type=Path, default=Path("notes/tag_agreement.md"))
 a = ap.parse_args()
@@ -28,7 +29,18 @@ ALIASES = {"anatomy": "anatomy & localisation", "localisation": "anatomy & local
            "pharma": "pharmacology", "mgmt": "management", "dx": "diagnosis", "mech": "mechanism"}
 allowed = set(TASKS) - {"research"}
 
-s = pd.read_csv(a.sheet, dtype=str).fillna("")
+def read(path: Path) -> pd.DataFrame:
+    if path.suffix == ".xlsx":
+        return pd.read_excel(path, sheet_name=0, dtype=str).fillna("")
+    return pd.read_csv(path, dtype=str).fillna("")
+
+
+if a.sheet is None:
+    cands = [Path("labels/task_tags_to_label.xlsx"), Path("labels/task_tags_to_label.csv")]
+    filled = [p for p in cands if p.exists() and (read(p)["your_tag"].str.strip() != "").any()]
+    a.sheet = filled[0] if filled else cands[-1]
+print(f"reading {a.sheet}")
+s = read(a.sheet)
 s["your_tag"] = s["your_tag"].str.strip().str.lower().map(lambda x: ALIASES.get(x, x))
 bad = s[(s["your_tag"] != "") & ~s["your_tag"].isin(allowed)]
 if len(bad):

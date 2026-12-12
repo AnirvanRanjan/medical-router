@@ -55,3 +55,22 @@ Save & Run All. Download `medrouter_holdout_results.tar.gz` from Output.
 tar xzf ~/Downloads/medrouter_holdout_results.tar.gz && python3 scripts/10_holdout.py
 ```
 This writes `notes/holdout.md`. Read it once; don't change any method afterwards.
+
+---
+
+# Second robustness run on Kaggle
+
+Shifted options and a second prompt on the cal + test questions, and the reversed order on the held-out
+questions, for both models (about 4–5 hours on T4 x2, float32 like the earlier runs).
+
+**On the Mac:** pull, then `python3 scripts/02_build_table.py` (fingerprint `d760893a94ce`) and
+`bash gpu/pack.sh`.
+
+**On Kaggle:** new version of the private dataset with the new `medical-router-gpu.tar.gz`; import
+`gpu/kaggle_robustness2.ipynb`; GPU T4 x2, Internet on, `HF_TOKEN` secret; Save & Run All. Download
+`medrouter_robustness2_results.tar.gz` from Output.
+
+**Back on the Mac:**
+```bash
+tar xzf ~/Downloads/medrouter_robustness2_results.tar.gz && python3 scripts/07_variants.py && python3 scripts/12_order_gate.py
+```

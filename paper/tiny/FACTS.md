@@ -100,6 +100,12 @@ Numbers only, checked against `notes/risk_report.md`, `notes/results.json`, `not
 - MedGemma 60.6 → 61.7%, same answer 88.9%, flips 7/9, p = 0.80, ECE 0.35 / 0.35
 - Qwen 66.1 → 71.1%, same answer 82.2%, flips 6/15, p = 0.08, ECE 0.13 / 0.09
 
+## Task tags vs hand labels (149 questions, non-clinician, from wording, rule tags hidden)
+- Agreement 60.4%, Cohen's κ = 0.48 (moderate)
+- Diagnosis: rules find 92% of hand-labelled diagnosis questions; risk & complications and statistics weak
+- Rules over-use "recall" (74 vs 56)
+- Without tag features: MedGemma l+s α=10% 22.5% → 20.4%; others move < 1 pt (no finding depends on tags)
+
 ## Method parameters
 - Betting test: Waudby-Smith & Ramdas; bet size capped at 0.5; 50 fixed orderings averaged
 - Learn-then-Test fixed sequences; 400-point grid from train-split score quantiles; three starts at
