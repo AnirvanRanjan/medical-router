@@ -94,6 +94,13 @@ for (model, dtype), v in sorted(runs.items()):
                          "chance": "25.0%", "p (vs chance)": f"{binomtest(k, n, 0.25, alternative='greater').pvalue:.2g}",
                          "mean confidence": f"{x['p_chosen'].mean():.2f}"})
         md += ["### Options only, no question", "", _md(pd.DataFrame(rows)), ""]
+        # simple answer-pattern baselines on the same questions (no model): what options alone give away
+        q_ = table.set_index("id").loc[g["id"]]
+        longest = q_["options"].map(lambda o: max(o, key=lambda k: len(str(o[k]))))
+        b_rows = [{"dataset": ds, "always A": _pct((x["answer"] == "A").mean()),
+                   "longest option": _pct((longest[x.index] == x["answer"]).mean())}
+                  for ds, x in q_.groupby("dataset")]
+        md += ["*Baselines without a model, same questions:*", "", _md(pd.DataFrame(b_rows)), ""]
     main = a.scores / f"{model}.parquet"
     if "original" in v and main.exists():
         b = load(main)
