@@ -59,9 +59,21 @@ def load(path: Path) -> pd.DataFrame:
 
 
 def variant(m: str, v: str) -> pd.DataFrame | None:
-    f = a.scores / f"{m}_{a.dtype}_{v}.parquet"
-    return load(f)[["id", "choice", "correct"]].rename(columns={"choice": f"choice_{v}", "correct": f"correct_{v}"}) \
-        if f.exists() else None
+    cands = [a.scores / f"{m}_{a.dtype}_{v}.parquet"]
+    if v == "prompt2":                 # the second prompt may have been scored in bf16 (CPU)
+        cands.append(a.scores / f"{m}_bfloat16_{v}.parquet")
+    for f in cands:
+        if not f.exists():
+            continue
+        s = load(f)
+        lm = float(s["letter_mass"].median())
+        if lm < 0.5:                   # the model is not answering with a letter: not a usable run
+            print(f"skipping {f.stem}: median letter mass {lm:.3f}")
+            continue
+        break
+    else:
+        return None
+    return s[["id", "choice", "correct"]].rename(columns={"choice": f"choice_{v}", "correct": f"correct_{v}"})
 
 
 sigs = {}
@@ -142,7 +154,7 @@ md = ["# Order-consistency gate", "",
       "picks the same option in the orders named under *gate*; certified on the calibration split (three "
       "starting points, δ = 0.05), read on the test split under every presentation available. Original-order "
       f"risk from the main bf16 run, the others from the {a.dtype} runs. *cyclic* = options shifted by one "
-      "place; *prompt2* = a differently worded prompt.*", "", _md(pd.DataFrame(out)), ""]
+      "place; *prompt2* = a differently worded prompt.*", "", _md(pd.DataFrame(out).fillna("–")), ""]
 if ho_rows:
     md += ["## Held-out questions (read once)", "",
            "The reversed-order gate certified on the calibration split, read on the 5,000 held-out questions "

@@ -74,3 +74,19 @@ questions, for both models (about 4–5 hours on T4 x2, float32 like the earlier
 ```bash
 tar xzf ~/Downloads/medrouter_robustness2_results.tar.gz && python3 scripts/07_variants.py && python3 scripts/12_order_gate.py
 ```
+
+# MedGemma, second prompt only (Kaggle)
+
+The first prompt2 run was unusable (letter mass 0). The prompt is fixed; Qwen's second prompt was
+scored on CPU (bf16). MedGemma's runs here (about 1–1.5 hours on T4 x2, float32).
+
+**On the Mac:** `git pull`, then `bash gpu/pack.sh` (the upload must contain the fixed prompt).
+
+**On Kaggle:** new version of the private dataset with the new `medical-router-gpu.tar.gz`; import
+`gpu/kaggle_prompt2_medgemma.ipynb`; GPU T4 x2, Internet on, `HF_TOKEN` secret; Save & Run All.
+Download `medrouter_robustness2_results.tar.gz` from Output.
+
+**Back on the Mac:**
+```bash
+tar xzf ~/Downloads/medrouter_robustness2_results.tar.gz && python3 scripts/07_variants.py && python3 scripts/12_order_gate.py
+```

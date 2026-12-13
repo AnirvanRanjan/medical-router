@@ -19,8 +19,11 @@ def build_prompt(question: str, options: dict[str, str], context: str = "") -> s
 
 
 def build_prompt_alt(question: str, options: dict[str, str], context: str = "") -> str:
-    """A second, differently worded prompt (robustness check only): other instruction, "(A)" labels and
-    an answer cue ending in "(". The letter read-out is the same (max over "A" and " A")."""
+    """A second, differently worded prompt (robustness check only): other instruction, "(A)" labels, no
+    "Answer:" cue, but like the main prompt it asks for a single letter, so the model's reply starts with
+    one (check: letter mass near 1; a first version that ended in "The correct option is (" did not)."""
+    letters = list(options)
+    choices = ", ".join(letters[:-1]) + f" or {letters[-1]}"
     lines = "\n".join(f"({k}) {v}" for k, v in options.items())
     if context:
         head = ("Below is a research abstract and a question about it. Choose the single best option.\n\n"
@@ -28,4 +31,4 @@ def build_prompt_alt(question: str, options: dict[str, str], context: str = "") 
     else:
         head = ("You are answering a question from a medical licensing exam. Read it carefully and choose "
                 f"the single best option.\n\nQuestion: {question.strip()}")
-    return f"{head}\n\n{lines}\n\nThe correct option is ("
+    return f"{head}\n\n{lines}\n\nRespond with one letter only ({choices})."

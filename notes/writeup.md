@@ -304,7 +304,15 @@ original and reversed order (one extra forward pass); certify that rule as usual
 | Qwen, gate | 24.3% | 7.3% | 7.3% |
 
 The gate makes MedGemma's guarantee hold in both orders for 3 points of coverage; for Qwen it is free.
-Only the reversal was tested, not other permutations.
+
+- **A third order the gate never saw** (options shifted by one place): MedGemma's gated answers are wrong
+  9.3% [7.2, 11.9] of the time at α = 10%, still within α; gating on both orders gives 18.9% coverage at
+  6.5% risk in all three orders.
+- **Held-out questions** (5,000, read once): MedGemma at α = 10% keeps 26.4% at 3.9% risk in both orders
+  with the gate; without it 4.5% original but 11.9% reversed. At α = 20%: 42.4% at 9.5% in both, against
+  20.2% reversed without it.
+- **Prompt wording:** a first second-prompt run was unusable (the prompt did not make the models answer
+  with a letter: letter mass 0.000); see `scripts/03_score.py`, which now refuses such runs.
 
 ## 5. Limitations
 

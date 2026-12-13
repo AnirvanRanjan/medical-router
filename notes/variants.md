@@ -30,15 +30,6 @@
 | medqa | 1273 | 55.2% | 56.0% | 76.8% | 47.4% | 0.97 / 0.97 |
 | pubmedqa | 600 | 74.3% | 71.5% | 85.0% | 67.2% | 0.99 / 0.98 |
 
-### Original vs differently worded prompt (`prompt2`)
-
-| dataset | n | accuracy original | accuracy, prompt2 | same option chosen | right in both | conf. original / prompt2 |
-|---|---|---|---|---|---|---|
-| all | 6056 | 54.7% | 50.0% | 68.4% | 41.7% | 0.97 / 0.81 |
-| medmcqa | 4183 | 51.7% | 48.2% | 68.9% | 39.6% | 0.97 / 0.79 |
-| medqa | 1273 | 55.2% | 44.6% | 55.9% | 35.2% | 0.97 / 0.79 |
-| pubmedqa | 600 | 74.3% | 73.7% | 91.8% | 70.5% | 0.99 / 0.97 |
-
 ### Options only, no question
 
 | dataset | n | accuracy without the question | chance | p (vs chance) | mean confidence |
@@ -57,6 +48,17 @@
 ### float32 vs the main bf16 run (same questions, original order)
 
 Same answer 99.1%; accuracy 54.7% vs 54.8%; ECE 0.424 vs 0.422 (n = 6056).
+
+## `qwen3.5-4b` (bfloat16)
+
+### Original vs differently worded prompt (`prompt2`)
+
+| dataset | n | accuracy original | accuracy, prompt2 | same option chosen | right in both | conf. original / prompt2 |
+|---|---|---|---|---|---|---|
+| all | 6056 | 63.2% | 60.2% | 75.5% | 53.2% | 0.72 / 0.74 |
+| medmcqa | 4183 | 59.2% | 55.7% | 72.7% | 48.3% | 0.69 / 0.72 |
+| medqa | 1273 | 70.0% | 67.7% | 77.8% | 60.2% | 0.72 / 0.76 |
+| pubmedqa | 600 | 76.8% | 75.0% | 90.7% | 72.2% | 0.88 / 0.84 |
 
 ## `qwen3.5-4b` (float32)
 
@@ -85,15 +87,6 @@ Same answer 99.1%; accuracy 54.7% vs 54.8%; ECE 0.424 vs 0.422 (n = 6056).
 | medmcqa | 4183 | 59.1% | 59.4% | 68.9% | 48.6% | 0.69 / 0.69 |
 | medqa | 1273 | 70.2% | 68.4% | 77.7% | 60.6% | 0.72 / 0.72 |
 | pubmedqa | 600 | 76.8% | 76.2% | 93.7% | 74.0% | 0.88 / 0.87 |
-
-### Original vs differently worded prompt (`prompt2`)
-
-| dataset | n | accuracy original | accuracy, prompt2 | same option chosen | right in both | conf. original / prompt2 |
-|---|---|---|---|---|---|---|
-| all | 6056 | 63.2% | 43.5% | 49.6% | 34.9% | 0.72 / 0.62 |
-| medmcqa | 4183 | 59.1% | 40.0% | 47.1% | 31.0% | 0.69 / 0.62 |
-| medqa | 1273 | 70.2% | 54.0% | 58.4% | 46.2% | 0.72 / 0.57 |
-| pubmedqa | 600 | 76.8% | 45.3% | 48.0% | 38.0% | 0.88 / 0.69 |
 
 ### Options only, no question
 

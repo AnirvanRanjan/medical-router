@@ -114,5 +114,8 @@ for ds, g in sig.groupby("dataset"):
     eta += sec * n_full
     print(f"  {ds:9s} n={len(g):5d}  accuracy {g['correct'].mean():.1%}  mean p_chosen {g['p_chosen'].mean():.2f}"
           f"  letter mass {g['letter_mass'].median():.2f}  {sec:.1f} s/question\n            model picks {share}\n            answer key  {key}")
+if not fake and sig["letter_mass"].median() < 0.5:
+    sys.exit(f"WARNING: median letter mass {sig['letter_mass'].median():.3f} < 0.5: the model is not answering with "
+             "a letter, so these probabilities are not its answer. Do not use this run; fix the prompt.")
 if a.limit:
     print(f"projected full run ({len(full)} questions): ~{eta / 3600:.1f} h (resumable)")

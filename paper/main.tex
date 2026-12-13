@@ -212,7 +212,10 @@ to a new presentation: the router keeps stable answers (85\% of MedGemma's kept 
 the options, vs 54\% of escalated ones), yet shown reversed they are wrong 19.0\% of the time (Qwen:
 9.4\%). An order check fixes this for one extra forward pass: keeping only questions whose answer is the
 same in both orders, and certifying that rule, MedGemma keeps 19.5\% at 6.6\% risk in \emph{both} orders
-(Qwen: 24.3\%, 7.3\%; Appendix~\ref{app:order}).
+(Qwen: 24.3\%, 7.3\%). On an order the check never saw (options shifted by one place) its kept answers are
+wrong 9.3\% of the time (6.5\% if the check covers that order too), and on the 5{,}000 held-out questions
+it keeps 26.4\% at 3.9\% risk in both orders, where without it reversed-order risk is 11.9\%
+(Appendix~\ref{app:order}).
 
 \paragraph{Final held-out test.} After every choice above was frozen, both models scored 5{,}000 unused
 MedQA and MedMCQA training questions once (float32, two T4 GPUs). Every certified threshold stayed within
@@ -225,7 +228,7 @@ than on the test split (Appendix~\ref{app:holdout}).
 \section{Limitations and conclusion}
 
 Exam questions are not patients, and the guarantee covers new questions like these, in one option
-order (two with the order check; other permutations untested). The benchmarks are public and may be in the training data (without the question, the models are
+order (with the order check, three tested orders; other permutations and prompt wordings untested). The benchmarks are public and may be in the training data (without the question, the models are
 about 5 points above simple answer patterns on MedQA; Appendix~\ref{app:order}). Thinking was disabled;
 two small models only, with no large model to escalate to; task tags come from keyword rules ($\kappa = 0.48$ against hand labels).
 
@@ -384,8 +387,13 @@ Qwen3.5-4B & confidence & 10\% & no & 24.9\% & 7.4\% & 8.4\% [6.6, 10.5] \\
 \end{tabular}}
 \end{center}
 
-A kept answer is the same option in both orders, so it is right or wrong in both; only the reversal was
-tested, not other permutations. For Qwen the gate costs nothing, because its confident answers are
+A kept answer is the same option in both orders, so it is right or wrong in both. Read on a third order
+the gate never checked (options shifted by one place), the reversed-order gate keeps MedGemma at 9.3\%
+[7.2, 11.9] ($\alpha = 10\%$) and 16.7\% ($\alpha = 20\%$); a gate on both orders gives 18.9\% coverage at
+6.5\% risk in all three. On the 5{,}000 held-out questions (MedGemma, learned + second, $\alpha = 10\%$),
+the gate keeps 26.4\% at 3.9\% [2.9, 5.0] risk in both orders; without it, 28.6\% at 4.5\% in the
+original order but 11.9\% [10.3, 13.7] reversed. At $\alpha = 20\%$: 42.4\% at 9.5\% in both, against
+20.2\% reversed without the gate. For Qwen the gate costs nothing, because its confident answers are
 already stable.
 
 \section{More checks}\label{app:more}
