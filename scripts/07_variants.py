@@ -72,8 +72,10 @@ md = ["# Option order and no-question checks", "",
 for (model, dtype), v in runs.items():
     main_f = a.scores / f"{model}.parquet"
     if dtype == "bfloat16" and "original" not in v and main_f.exists():
-        v["original"] = load(main_f)
-        v["original"] = v["original"][v["original"]["id"].isin(set().union(*[set(x["id"]) for x in v.values()]))]
+        ids = set().union(*[set(x["id"]) for x in v.values()])
+        b = load(main_f)
+        v["original"] = b[b["id"].isin(ids)]
+        v["original_is_main"] = True
 for (model, dtype), v in sorted(runs.items()):
     md += [f"## `{model}` ({dtype})", ""]
     if {"original", "reversed"} <= set(v):
@@ -131,7 +133,7 @@ for (model, dtype), v in sorted(runs.items()):
                   for ds, x in q_.groupby("dataset")]
         md += ["*Baselines without a model, same questions:*", "", _md(pd.DataFrame(b_rows)), ""]
     main = a.scores / f"{model}.parquet"
-    if "original" in v and main.exists():
+    if "original" in v and main.exists() and not v.get("original_is_main"):
         b = load(main)
         m = v["original"].merge(b, on=["id", "dataset"], suffixes=("", "_main"))
         md += [f"### {dtype} vs the main bf16 run (same questions, original order)", "",

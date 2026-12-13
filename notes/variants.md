@@ -49,6 +49,17 @@
 
 Same answer 99.1%; accuracy 54.7% vs 54.8%; ECE 0.424 vs 0.422 (n = 6056).
 
+## `qwen3.5-4b` (bfloat16)
+
+### Original vs differently worded prompt (`prompt2`)
+
+| dataset | n | accuracy original | accuracy, prompt2 | same option chosen | right in both | conf. original / prompt2 |
+|---|---|---|---|---|---|---|
+| all | 6056 | 63.2% | 60.2% | 75.5% | 53.2% | 0.72 / 0.74 |
+| medmcqa | 4183 | 59.2% | 55.7% | 72.7% | 48.3% | 0.69 / 0.72 |
+| medqa | 1273 | 70.0% | 67.7% | 77.8% | 60.2% | 0.72 / 0.76 |
+| pubmedqa | 600 | 76.8% | 75.0% | 90.7% | 72.2% | 0.88 / 0.84 |
+
 ## `qwen3.5-4b` (float32)
 
 ### Original vs reversed option order
