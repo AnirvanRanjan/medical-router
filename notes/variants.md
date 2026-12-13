@@ -21,6 +21,24 @@
 | medqa | 26% / 24% | 27% / 28% | 27% / 27% | 19% / 21% |
 | pubmedqa | 58% / 38% | 40% / 22% | 1% / 40% | – |
 
+### Original vs options shifted by one place (`cyclic`)
+
+| dataset | n | accuracy original | accuracy, cyclic | same option chosen | right in both | conf. original / cyclic |
+|---|---|---|---|---|---|---|
+| all | 6056 | 54.7% | 52.3% | 68.5% | 42.9% | 0.97 / 0.97 |
+| medmcqa | 4183 | 51.7% | 48.5% | 63.6% | 38.0% | 0.97 / 0.97 |
+| medqa | 1273 | 55.2% | 56.0% | 76.8% | 47.4% | 0.97 / 0.97 |
+| pubmedqa | 600 | 74.3% | 71.5% | 85.0% | 67.2% | 0.99 / 0.98 |
+
+### Original vs differently worded prompt (`prompt2`)
+
+| dataset | n | accuracy original | accuracy, prompt2 | same option chosen | right in both | conf. original / prompt2 |
+|---|---|---|---|---|---|---|
+| all | 6056 | 54.7% | 50.0% | 68.4% | 41.7% | 0.97 / 0.81 |
+| medmcqa | 4183 | 51.7% | 48.2% | 68.9% | 39.6% | 0.97 / 0.79 |
+| medqa | 1273 | 55.2% | 44.6% | 55.9% | 35.2% | 0.97 / 0.79 |
+| pubmedqa | 600 | 74.3% | 73.7% | 91.8% | 70.5% | 0.99 / 0.97 |
+
 ### Options only, no question
 
 | dataset | n | accuracy without the question | chance | p (vs chance) | mean confidence |
@@ -58,6 +76,24 @@ Same answer 99.1%; accuracy 54.7% vs 54.8%; ECE 0.424 vs 0.422 (n = 6056).
 | medmcqa | 37% / 29% | 23% / 20% | 21% / 22% | 19% / 28% |
 | medqa | 31% / 26% | 23% / 24% | 22% / 20% | 24% / 30% |
 | pubmedqa | 64% / 1% | 35% / 34% | 1% / 65% | – |
+
+### Original vs options shifted by one place (`cyclic`)
+
+| dataset | n | accuracy original | accuracy, cyclic | same option chosen | right in both | conf. original / cyclic |
+|---|---|---|---|---|---|---|
+| all | 6056 | 63.2% | 63.0% | 73.2% | 53.7% | 0.72 / 0.71 |
+| medmcqa | 4183 | 59.1% | 59.4% | 68.9% | 48.6% | 0.69 / 0.69 |
+| medqa | 1273 | 70.2% | 68.4% | 77.7% | 60.6% | 0.72 / 0.72 |
+| pubmedqa | 600 | 76.8% | 76.2% | 93.7% | 74.0% | 0.88 / 0.87 |
+
+### Original vs differently worded prompt (`prompt2`)
+
+| dataset | n | accuracy original | accuracy, prompt2 | same option chosen | right in both | conf. original / prompt2 |
+|---|---|---|---|---|---|---|
+| all | 6056 | 63.2% | 43.5% | 49.6% | 34.9% | 0.72 / 0.62 |
+| medmcqa | 4183 | 59.1% | 40.0% | 47.1% | 31.0% | 0.69 / 0.62 |
+| medqa | 1273 | 70.2% | 54.0% | 58.4% | 46.2% | 0.72 / 0.57 |
+| pubmedqa | 600 | 76.8% | 45.3% | 48.0% | 38.0% | 0.88 / 0.69 |
 
 ### Options only, no question
 
