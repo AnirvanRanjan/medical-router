@@ -60,6 +60,8 @@ def load(path: Path) -> pd.DataFrame:
 
 def variant(m: str, v: str) -> pd.DataFrame | None:
     f = a.scores / f"{m}_{a.dtype}_{v}.parquet"
+    if not f.exists() and v == "prompt2":      # the second prompt may have been scored in bf16 (CPU)
+        f = a.scores / f"{m}_bfloat16_{v}.parquet"
     if not f.exists():
         return None
     s = load(f)
