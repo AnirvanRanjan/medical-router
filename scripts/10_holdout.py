@@ -47,7 +47,8 @@ def rows(path: Path) -> list[dict]:
 
 sigs, dtypes = {}, {}
 for m in a.models:
-    cands = sorted(a.scores.glob(f"{m}_*_holdout.parquet"))
+    # <model>_<dtype>_holdout only: not the reversed or thinking-mode held-out runs
+    cands = sorted(p for p in a.scores.glob(f"{m}_*_holdout.parquet") if p.stem.count("_") == 2)
     if a.dtype:
         cands = [p for p in cands if p.stem == f"{m}_{a.dtype}_holdout"]
     if not cands:

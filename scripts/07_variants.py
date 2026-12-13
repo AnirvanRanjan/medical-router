@@ -57,7 +57,7 @@ def valid(s: pd.DataFrame, name: str) -> bool:
 
 runs = {}
 for p in sorted(a.scores.glob("*_*_*.parquet")):
-    if "_pilot" in p.stem or p.stem.endswith("holdout"):
+    if "_pilot" in p.stem or p.stem.endswith("holdout") or "_thinking" in p.stem:
         continue
     model, dtype, variant = p.stem.split("_", 2)
     sv = load(p)

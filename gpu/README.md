@@ -25,3 +25,15 @@ node (`huggingface-cli download Qwen/Qwen3.5-4B --local-dir models/qwen`) and ru
 Precision: these scores come from the bf16 models; the Mac runs 4-bit builds of the same models.
 Say which you report. The Mac pilot (180 questions, `data/scores/*_pilot.parquet`) gives a direct
 4-bit vs bf16 comparison on the same questions.
+
+## Thinking mode (Qwen3.5-4B, one H100)
+
+Qwen reasons first (vLLM, up to 4,096 tokens per question), then its answer is read as in the main runs.
+Main table (all splits), held-out table, and both again with the options reversed; about 2–4 hours.
+Public model, so no Hugging Face token is needed.
+
+```bash
+tar xzf medical-router-gpu.tar.gz && cd medical-router && bash gpu/thinking.sh
+```
+
+Resumable: if it stops, run the same command again. Send back `medrouter_thinking_results.tar.gz`.
