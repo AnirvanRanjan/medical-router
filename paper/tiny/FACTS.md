@@ -71,6 +71,8 @@ Numbers only, checked against `notes/risk_report.md`, `notes/results.json`, `not
 - MedGemma: 19.5% coverage, 6.6% risk in original AND reversed order (no gate: 22.5%, reversed 19.0%)
 - Qwen: 24.3%, 7.3% in both (no gate: 24.2%, reversed 9.4%)
 - α = 20%: MedGemma 34.7%, 13.5% / 13.6% (no gate: reversed 28.6%)
+- Unseen third order (shifted by one): MedGemma reversed-gate kept risk 9.3% [7.2, 11.9] (α=10%); gate on both orders 18.9% at 6.5% in all three
+- Held-out, gate (α=10%): MedGemma 26.4% at 3.9% in both orders (no gate: 4.5% original, 11.9% reversed); α=20% 42.4% at 9.5% (no gate reversed 20.2%)
 
 ## Cost (H100 bf16, median per question)
 - MedGemma 24 ms · Qwen 41 ms · both (rescued router) 65 ms

@@ -60,8 +60,14 @@ def load(path: Path) -> pd.DataFrame:
 
 def variant(m: str, v: str) -> pd.DataFrame | None:
     f = a.scores / f"{m}_{a.dtype}_{v}.parquet"
-    return load(f)[["id", "choice", "correct"]].rename(columns={"choice": f"choice_{v}", "correct": f"correct_{v}"}) \
-        if f.exists() else None
+    if not f.exists():
+        return None
+    s = load(f)
+    lm = float(s["letter_mass"].median())
+    if lm < 0.5:                       # the model is not answering with a letter: not a usable run
+        print(f"skipping {f.stem}: median letter mass {lm:.3f}")
+        return None
+    return s[["id", "choice", "correct"]].rename(columns={"choice": f"choice_{v}", "correct": f"correct_{v}"})
 
 
 sigs = {}

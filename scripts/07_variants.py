@@ -46,12 +46,23 @@ def load(path: Path) -> pd.DataFrame:
     return s
 
 
+def valid(s: pd.DataFrame, name: str) -> bool:
+    """A run is usable only if the model answers with a letter (median letter mass >= 0.5)."""
+    lm = float(s["letter_mass"].median())
+    if lm < 0.5:
+        print(f"skipping {name}: median letter mass {lm:.3f} (the model is not answering with a letter)")
+        return False
+    return True
+
+
 runs = {}
 for p in sorted(a.scores.glob("*_*_*.parquet")):
     if "_pilot" in p.stem or p.stem.endswith("holdout"):
         continue
     model, dtype, variant = p.stem.split("_", 2)
-    runs.setdefault((model, dtype), {})[variant] = load(p)
+    sv = load(p)
+    if variant == "no_question" or valid(sv, p.stem):      # no question: low letter mass is itself informative
+        runs.setdefault((model, dtype), {})[variant] = sv
 if not runs:
     sys.exit(f"no <model>_<dtype>_<variant>.parquet files in {a.scores}")
 
