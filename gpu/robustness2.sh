@@ -6,6 +6,8 @@
 #
 #   bash gpu/robustness2.sh                                  # H100 / A100: bf16 (~20 min)
 #   DTYPE=float32 DEVICE=auto bash gpu/robustness2.sh        # Kaggle "GPU T4 x2" (~4-5 h)
+#   MODELS=medgemma-4b VARIANTS=prompt2 HOLDOUT=0 DTYPE=float32 DEVICE=auto bash gpu/robustness2.sh
+#                                                            # only MedGemma's second prompt (~1 h on Kaggle)
 # Use the SAME precision as the first robustness and held-out runs (float32 on Kaggle).
 #SBATCH --job-name=medrouter-robust2
 #SBATCH --gres=gpu:1
@@ -27,12 +29,16 @@ if [ -z "${NO_VENV:-}" ]; then
 fi
 pip install -q -r gpu/requirements-gpu.txt
 status=0
-for model in qwen3.5-4b medgemma-4b; do
-  for variant in cyclic prompt2; do
+MODELS=${MODELS:-"qwen3.5-4b medgemma-4b"}
+VARIANTS=${VARIANTS:-"cyclic prompt2"}
+HOLDOUT=${HOLDOUT:-1}
+for model in $MODELS; do
+  for variant in $VARIANTS; do
     echo "== $model, $variant ($DTYPE, $DEVICE)"
     python3 scripts/03_score.py --model "$model" --backend hf --dtype "$DTYPE" --device "$DEVICE" \
       --variant "$variant" --eval-only || status=1
   done
+  [ "$HOLDOUT" = 1 ] || continue
   echo "== $model, held-out questions, options reversed ($DTYPE, $DEVICE)"
   python3 scripts/03_score.py --model "$model" --backend hf --dtype "$DTYPE" --device "$DEVICE" \
     --variant reversed --table data/questions_holdout.parquet --suffix _holdout || status=1
