@@ -321,7 +321,10 @@ The gate makes MedGemma's guarantee hold in both orders for 3 points of coverage
   fixed prompt (Qwen, bf16 on CPU), 75.5% of answers stay the same and accuracy goes from 63.2% to
   60.2%; at α = 10% the kept answers stay within α under the new wording for every router and gate
   (7.2–8.7%), but at α = 20% the gated ones reach 20.3–21.0% (CIs include 20%): the order gate does not
-  protect against a change of wording. MedGemma's second-prompt run is pending (Kaggle).
+  protect against a change of wording. MedGemma (fixed prompt, float32 on Kaggle T4s) is steadier: 85.7%
+  of its answers stay the same (accuracy 54.7% → 54.4%), and its kept answers stay within α under the
+  new wording at both targets (α = 10%: 6.6–7.8% for learned + second, with or without the gate; α = 20%:
+  10.6–16.8%).
 
 ### 4.12 Thinking mode (`notes/thinking.md`)
 
@@ -354,8 +357,9 @@ then its option probabilities are read right after `</think>`, as in the direct 
 - **Shift.** The guarantee held across datasets at α = 10% but not at α = 20% from MedQA/PubMedQA to
   MedMCQA: recalibrate for a new population.
 - **One presentation.** Without the order gate a certificate holds only for the option order it was
-  certified on (MedGemma's does not survive reversal); with the gate it holds for both tested orders, but
-  other permutations were not tested.
+  certified on (MedGemma's does not survive reversal); with the gate it holds for the tested orders, but
+  other permutations were not tested. Under a second prompt wording both models stayed within α = 10%,
+  but Qwen's gated thresholds slightly exceeded α = 20% (20.3–21.0%).
 - **Thinking budget.** With thinking on, a third of Qwen's reasoning hit the 4,096-token budget and was
   cut; a larger budget might raise accuracy further but costs more.
 - **Only two small models and no large model.** The other side of routing, what escalation costs and

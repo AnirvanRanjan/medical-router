@@ -108,9 +108,10 @@ Numbers only, checked against `notes/risk_report.md`, `notes/results.json`, `not
 - 32.3% hit the budget (accuracy 56.1% thinking / 44.7% direct; finished 83.7% / 72.1%)
 - Median 2,824 generated tokens per question
 
-## Second prompt wording (Qwen, bf16 CPU; MedGemma pending)
+## Second prompt wording (Qwen bf16 CPU; MedGemma float32 Kaggle T4)
 - Same answer 75.5%; accuracy 63.2% → 60.2%
 - α=10%: kept answers 7.2–8.7% risk under prompt2 (all routers, gates); α=20% gated 20.3–21.0%
+- MedGemma: same answer 85.7%; accuracy 54.7% → 54.4%; l+s α=10% 6.6–7.8% (with/without gate); α=20% all rows 10.6–16.8%
 
 ## 4-bit vs bf16 (180 pilot questions)
 - MedGemma 60.6 → 61.7%, same answer 88.9%, flips 7/9, p = 0.80, ECE 0.35 / 0.35

@@ -227,7 +227,7 @@ thinking), and also requiring a second run on reversed options to agree, 48.9\% 
 \section{Limitations and conclusion}
 
 Exam questions are not patients, and the guarantee covers new questions like these, in one option
-order (with the order check, three tested orders; a second prompt wording kept Qwen within $\alpha$). The benchmarks are public and may be in the training data (without the question, the models are
+order (with the order check, three tested orders; a second prompt wording held at $\alpha = 10\%$). The benchmarks are public and may be in the training data (without the question, the models are
 about 5 points above simple answer patterns on MedQA; Appendix~\ref{app:order}). Two small models only, with no large model to escalate to; task tags come from keyword rules ($\kappa = 0.48$ against hand labels). Three rules follow: prefer the calibrated model, not the domain-tuned one; when confidence is not
 calibrated (as after reasoning), a second model's agreement can stand in; and check answers across
 option orders and re-certify for every new population, reporting risk by question type.
@@ -390,6 +390,14 @@ the gate keeps 26.4\% at 3.9\% [2.9, 5.0] risk in both orders; without it, 28.6\
 original order but 11.9\% [10.3, 13.7] reversed. At $\alpha = 20\%$: 42.4\% at 9.5\% in both, against
 20.2\% reversed without the gate. For Qwen the gate costs nothing, because its confident answers are
 already stable.
+
+\emph{Second prompt wording} (another instruction, ``(A)'' labels, no ``Answer:'' cue; MedGemma float32
+on T4s, Qwen bf16 on CPU): 85.7\% of MedGemma's answers and 75.5\% of Qwen's stay the same (accuracy
+54.7\% $\to$ 54.4\% and 63.2\% $\to$ 60.2\%). Read under the new wording, every threshold certified on
+the original prompt stays within $\alpha = 10\%$ (MedGemma, learned + second: 6.6--7.8\% with or without
+the gate; Qwen: 7.2--8.7\%). At $\alpha = 20\%$ MedGemma stays within (10.6--16.8\%), but Qwen's gated
+thresholds reach 20.3--21.0\% (confidence intervals include 20\%): the order gate does not protect
+against rewording.
 
 \section{More checks}\label{app:more}
 
