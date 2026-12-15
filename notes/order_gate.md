@@ -7,15 +7,15 @@
 | medgemma-4b | confidence | 10% | none | 0.0% | – | – | – | – |
 | medgemma-4b | confidence | 10% | reversed | 0.0% | – | – | – | – |
 | medgemma-4b | confidence | 10% | reversed + cyclic | 0.0% | – | – | – | – |
-| medgemma-4b | confidence | 20% | none | 7.1% | 11.7% | 18.7% [14.0%, 24.5%] | 16.4% [12.0%, 21.9%] | – |
-| medgemma-4b | confidence | 20% | reversed | 12.3% | 11.0% | 11.0% [8.2%, 14.6%] | 12.6% [9.6%, 16.4%] | – |
-| medgemma-4b | confidence | 20% | reversed + cyclic | 12.5% | 10.6% | 10.6% [7.9%, 14.1%] | 10.6% [7.9%, 14.1%] | – |
-| medgemma-4b | learned+second | 10% | none | 22.5% | 6.6% | 19.0% [16.2%, 22.1%] | 14.7% [12.2%, 17.6%] | – |
-| medgemma-4b | learned+second | 10% | reversed | 19.5% | 6.6% | 6.6% [4.9%, 8.9%] | 9.3% [7.2%, 11.9%] | – |
-| medgemma-4b | learned+second | 10% | reversed + cyclic | 18.9% | 6.5% | 6.5% [4.7%, 8.8%] | 6.5% [4.7%, 8.8%] | – |
-| medgemma-4b | learned+second | 20% | none | 40.9% | 13.8% | 28.6% [26.2%, 31.2%] | 22.2% [19.9%, 24.5%] | – |
-| medgemma-4b | learned+second | 20% | reversed | 34.7% | 13.5% | 13.6% [11.7%, 15.8%] | 16.7% [14.6%, 19.1%] | – |
-| medgemma-4b | learned+second | 20% | reversed + cyclic | 33.3% | 13.4% | 13.4% [11.4%, 15.6%] | 13.4% [11.4%, 15.6%] | – |
+| medgemma-4b | confidence | 20% | none | 7.1% | 11.7% | 18.7% [14.0%, 24.5%] | 16.4% [12.0%, 21.9%] | 11.7% [8.0%, 16.7%] |
+| medgemma-4b | confidence | 20% | reversed | 12.3% | 11.0% | 11.0% [8.2%, 14.6%] | 12.6% [9.6%, 16.4%] | 11.0% [8.2%, 14.6%] |
+| medgemma-4b | confidence | 20% | reversed + cyclic | 12.5% | 10.6% | 10.6% [7.9%, 14.1%] | 10.6% [7.9%, 14.1%] | 10.6% [7.9%, 14.1%] |
+| medgemma-4b | learned+second | 10% | none | 22.5% | 6.6% | 19.0% [16.2%, 22.1%] | 14.7% [12.2%, 17.6%] | 7.8% [6.0%, 10.1%] |
+| medgemma-4b | learned+second | 10% | reversed | 19.5% | 6.6% | 6.6% [4.9%, 8.9%] | 9.3% [7.2%, 11.9%] | 6.9% [5.2%, 9.3%] |
+| medgemma-4b | learned+second | 10% | reversed + cyclic | 18.9% | 6.5% | 6.5% [4.7%, 8.8%] | 6.5% [4.7%, 8.8%] | 6.6% [4.9%, 9.0%] |
+| medgemma-4b | learned+second | 20% | none | 40.9% | 13.8% | 28.6% [26.2%, 31.2%] | 22.2% [19.9%, 24.5%] | 16.8% [14.8%, 19.0%] |
+| medgemma-4b | learned+second | 20% | reversed | 34.7% | 13.5% | 13.6% [11.7%, 15.8%] | 16.7% [14.6%, 19.1%] | 15.6% [13.5%, 17.9%] |
+| medgemma-4b | learned+second | 20% | reversed + cyclic | 33.3% | 13.4% | 13.4% [11.4%, 15.6%] | 13.4% [11.4%, 15.6%] | 14.8% [12.7%, 17.1%] |
 | qwen3.5-4b | confidence | 10% | none | 24.9% | 7.4% | 8.4% [6.6%, 10.5%] | 8.2% [6.5%, 10.4%] | 7.4% [5.8%, 9.5%] |
 | qwen3.5-4b | confidence | 10% | reversed | 25.7% | 7.2% | 7.2% [5.6%, 9.2%] | 7.6% [5.9%, 9.6%] | 7.2% [5.6%, 9.2%] |
 | qwen3.5-4b | confidence | 10% | reversed + cyclic | 26.1% | 7.5% | 7.5% [5.8%, 9.5%] | 7.5% [5.8%, 9.5%] | 7.5% [5.8%, 9.5%] |

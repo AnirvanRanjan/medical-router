@@ -30,6 +30,15 @@
 | medqa | 1273 | 55.2% | 56.0% | 76.8% | 47.4% | 0.97 / 0.97 |
 | pubmedqa | 600 | 74.3% | 71.5% | 85.0% | 67.2% | 0.99 / 0.98 |
 
+### Original vs differently worded prompt (`prompt2`)
+
+| dataset | n | accuracy original | accuracy, prompt2 | same option chosen | right in both | conf. original / prompt2 |
+|---|---|---|---|---|---|---|
+| all | 6056 | 54.7% | 54.4% | 85.7% | 49.6% | 0.97 / 0.95 |
+| medmcqa | 4183 | 51.7% | 51.2% | 83.9% | 45.9% | 0.97 / 0.95 |
+| medqa | 1273 | 55.2% | 55.3% | 88.3% | 51.1% | 0.97 / 0.94 |
+| pubmedqa | 600 | 74.3% | 74.3% | 93.3% | 71.5% | 0.99 / 0.98 |
+
 ### Options only, no question
 
 | dataset | n | accuracy without the question | chance | p (vs chance) | mean confidence |
