@@ -148,16 +148,14 @@ $\alpha$. For Qwen, which is well calibrated, the three routers coincide.}
 
 \paragraph{The medical model is the riskier one.} MedGemma is less accurate than Qwen on all three
 datasets and badly overconfident (Table~\ref{tab:main}): 87\% of its errors come with at least 90\%
-confidence, against 7\% for Qwen. Errors of this kind cannot be separated from correct answers by any
-threshold on the model's own confidence \citep{guo2017calibration,kadavath2022know}, and indeed neither
-the confidence router nor the learned router on MedGemma's own signals certifies anything at
+confidence, against 7\% for Qwen. No threshold on the model's own confidence can separate such errors
+\citep{guo2017calibration,kadavath2022know}: neither the confidence router nor the learned router on MedGemma's own signals certifies anything at
 $\alpha = 10\%$, and only 7--9\% of questions at $\alpha = 20\%$ (Figure~\ref{fig:rc}). The confidence
 is not tied to the content either. Reversing the order of the options changes 40\% of MedGemma's
 answers (30\% of Qwen's), yet its mean confidence stays at 0.96--0.97; on PubMedQA it largely picks
 whichever option comes first, and its accuracy falls from 74\% to 54\%. Shown the options without the
-question, it is still 93\% confident (Qwen: 56\%) (Figure~\ref{fig:conf}, Appendix~\ref{app:order}). The overconfidence is not a
-quantisation artefact: a 4-bit build is just as overconfident (ECE 0.35 at both precisions on 180 pilot
-questions; Appendix~\ref{app:precision}).
+question, it is still 93\% confident (Qwen: 56\%) (Figure~\ref{fig:conf}, Appendix~\ref{app:order}). Nor is it a quantisation
+artefact (ECE 0.35 in 4-bit and bf16 alike; Appendix~\ref{app:precision}).
 
 \paragraph{A second small model rescues it.} With Qwen's signals, MedGemma's certified coverage at
 $\alpha = 10\%$ goes from nothing to 22.5\%, with observed test risk 6.6\% (95\% CI 5.0--8.7\%). The
@@ -165,8 +163,7 @@ gain holds in all 100 random calibration/test re-splits (median $+21.8$ points),
 rule (answer when both models agree, by confidence) certifies nothing. When the models disagree,
 MedGemma is right only 26.7\% of the time, and Qwen disagrees with 66\% of MedGemma's confidently wrong
 answers. Retraining the router 20 times moves MedGemma's coverage between 13\% and 22\% (median 19.8\%),
-never above $\alpha$. The rescue has a price: both models run on every question (65 vs 24 ms on an
-H100), and Qwen alone, on its own confidence, certifies 24.9\% at 7.4\% risk. Making an overconfident
+never above $\alpha$. The rescue has a price: both models run on every question (65 vs 24 ms), and Qwen alone, on its own confidence, certifies 24.9\% at 7.4\% risk. Making an overconfident
 model usable is possible; choosing the calibrated one is simpler.
 
 \begin{figure}[t]
@@ -188,54 +185,52 @@ questions. Read by question type (Figure~\ref{fig:task} in Appendix~\ref{app:tag
 ``treatment of choice'') are wrong 13.0\% (MedGemma) and 10.1\% (Qwen) of the time among those kept
 locally, and USMLE Step~2\&3 clinical questions 11.6\% and 13.6\%. None of these is significantly above
 $\alpha$ (one-sided exact binomial tests, Benjamini--Hochberg at $q = 0.10$ within each family); the
-only significant exceedance is dermatology (3 of 4 kept answers wrong, for both models). So these are
-warnings, not failures, but the clinically weightiest questions are where the margin is thinnest:
+only significant exceedance is dermatology (3 of 4 kept answers wrong, for both models). These are
+warnings, not failures, but the margin is thinnest where it matters most:
 certifying management and diagnosis questions separately from the rest (two groups at $\delta/2$)
 escalates \emph{all} of them at $\alpha = 10\%$ for both models, and counting their errors double
 leaves MedGemma nothing to keep (Appendix~\ref{app:more}).
 
-\paragraph{Per-group guarantees are expensive.} Certifying each of 8 specialty groups separately (24
-subjects merged by curriculum phase, 289--659 calibration questions each, $\delta/8$) keeps
+\paragraph{Per-group guarantees are expensive.} Certifying each of 8 specialty groups separately
+(289--659 calibration questions each, $\delta/8$) keeps
 \emph{nothing} in any group at $\alpha = 10\%$, for either model. At $\alpha = 20\%$, three groups
 certify for MedGemma (overall coverage 12.5\% vs 40.9\% with one threshold) and two for Qwen (11.8\% vs
-47.8\%). Guarantees that hold for every specialty need thousands of labelled questions per specialty,
-not hundreds. The same holds for a tighter target: resampling suggests $\alpha = 5\%$ needs about 24{,}000
-calibration questions for MedGemma's router to certify reliably (8$\times$ ours), for at most 10--12\%
-coverage; even 48{,}000 is not always enough on Qwen's confidence.
+47.8\%). Per-specialty guarantees need thousands of questions per specialty. A tighter target is as costly: $\alpha = 5\%$ needs about 24{,}000 calibration
+questions (8$\times$ ours) for MedGemma's router to certify reliably, for at most 10--12\% coverage.
 
-\paragraph{Stability and shift.} Over 100 random re-splits, test risk exceeded $\alpha$ at most once,
-and three starting points cut the empty certificates of a single sequence from 10/100 to 0--1/100 at
-$\alpha = 10\%$ (Appendix~\ref{app:stability}). Certified on two
+\paragraph{Stability and shift.} Over 100 random re-splits, test risk exceeded $\alpha$ at most once, and
+three starting points left almost no certificate empty (Appendix~\ref{app:stability}). Certified on two
 datasets and used on the third, risk stayed below $\alpha = 10\%$ in all six cases, but at $\alpha =
 20\%$ a threshold from MedQA and PubMedQA reached 20--24\% on MedMCQA. Nor does the guarantee carry over
-to a new presentation: the router keeps stable answers (85\% of MedGemma's kept answers survive reversing
-the options, vs 54\% of escalated ones), yet shown reversed they are wrong 19.0\% of the time (Qwen:
+to a new presentation: the router keeps stable answers (85\% of MedGemma's kept answers survive reversal,
+vs 54\% of escalated ones), yet shown reversed they are wrong 19.0\% of the time (Qwen:
 9.4\%). An order check fixes this for one extra forward pass: keeping only questions whose answer is the
 same in both orders, and certifying that rule, MedGemma keeps 19.5\% at 6.6\% risk in \emph{both} orders
-(Qwen: 24.3\%, 7.3\%). On an order the check never saw (options shifted by one place) its kept answers are
-wrong 9.3\% of the time (6.5\% if the check covers that order too), and on the 5{,}000 held-out questions
-it keeps 26.4\% at 3.9\% risk in both orders, where without it reversed-order risk is 11.9\%
-(Appendix~\ref{app:order}).
+(Qwen: 24.3\%, 7.3\%). On an unseen order (options shifted by one place) kept answers are wrong 9.3\% of
+the time (6.5\% if the check covers it too); on the held-out questions the check keeps 26.4\% at 3.9\% in
+both orders (11.9\% reversed without it; Appendix~\ref{app:order}).
 
 \paragraph{Final held-out test.} After every choice above was frozen, both models scored 5{,}000 unused
-MedQA and MedMCQA training questions once (float32, two T4 GPUs). Every certified threshold stayed within
+MedQA and MedMCQA training questions once. Every certified threshold stayed within
 $\alpha$: at $\alpha = 10\%$, MedGemma with the second model kept 28.6\% at 4.5\% risk [3.5, 5.7], and
 Qwen on its own confidence 25.0\% at 4.2\% [3.3, 5.5]; at $\alpha = 20\%$, 46.7\% at 9.9\% and 53.3\% at
 13.6\%. MedGemma stayed overconfident (84.6\% of its errors at confidence $\ge 0.9$, ECE 0.34;
 Qwen: 5.1\%, 0.05). Both models are more accurate on these training-split questions, so risk is lower
-than on the test split (Appendix~\ref{app:holdout}).
+(Appendix~\ref{app:holdout}).
+
+\paragraph{Thinking mode.} Reasoning first (median 2{,}824 tokens) lifts Qwen's accuracy from 63.2\% to
+74.7\% but wrecks its calibration (84.1\% of errors at confidence $\ge 0.9$, vs 7.2\%): its own confidence
+certifies nothing at $\alpha = 10\%$. The learned router keeps 38.6\% at 8.5\% (24.2\% without
+thinking), and also requiring a second run on reversed options to agree, 48.9\% at 8.1\% in both orders
+(held-out: 63.0\% at 4.6\%; Appendix~\ref{app:thinking}). Reasoning buys accuracy, not self-knowledge.
 
 \section{Limitations and conclusion}
 
 Exam questions are not patients, and the guarantee covers new questions like these, in one option
-order (with the order check, three tested orders; other permutations and prompt wordings untested). The benchmarks are public and may be in the training data (without the question, the models are
-about 5 points above simple answer patterns on MedQA; Appendix~\ref{app:order}). Thinking was disabled;
-two small models only, with no large model to escalate to; task tags come from keyword rules ($\kappa = 0.48$ against hand labels).
-
-Three practical rules follow: do not assume the domain-tuned model is the safer one, and prefer the
-calibrated one; when confidence is not calibrated, a second model's agreement can stand in; and
-check answers across option orders and re-certify for every new population, reporting risk by question
-type.
+order (with the order check, three tested orders; a second prompt wording kept Qwen within $\alpha$). The benchmarks are public and may be in the training data (without the question, the models are
+about 5 points above simple answer patterns on MedQA; Appendix~\ref{app:order}). Two small models only, with no large model to escalate to; task tags come from keyword rules ($\kappa = 0.48$ against hand labels). Three rules follow: prefer the calibrated model, not the domain-tuned one; when confidence is not
+calibrated (as after reasoning), a second model's agreement can stand in; and check answers across
+option orders and re-certify for every new population, reporting risk by question type.
 
 \paragraph{Ethics statement.} This is a study of benchmark exam questions, not a clinical tool: no
 patient data were used, no system was deployed, and a guarantee on exam questions says nothing about
@@ -433,6 +428,49 @@ At $\alpha = 20\%$ both alternatives keep serious questions (MedGemma: 233 at 9.
 
 \paragraph{Cost.} Median time per question on an H100 (bf16): MedGemma 24 ms, Qwen 41 ms; the rescued
 MedGemma router runs both (65 ms).
+
+\section{Thinking mode}\label{app:thinking}
+
+Qwen3.5-4B with thinking on (vLLM, temperature 0.6, top-p 0.95, top-k 20, one sample per question,
+budget 4{,}096 tokens; reasoning cut at the budget is closed for it), then its option probabilities read
+right after \texttt{</think>}, the position used throughout (letter mass 0.98--0.99). Same splits,
+routers and certificate as the main tables; cal + test questions, test-split coverage and risk.
+
+\begin{center}\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Qwen3.5-4B & Accuracy & Mean conf. & ECE & Errors at conf. $\ge 0.9$ & AUROC & Same answer, options reversed \\
+\midrule
+Direct & 63.2\% & 0.72 & 0.084 & 7.2\% & 0.778 & 70.1\% \\
+Thinking & 74.7\% & 0.97 & 0.227 & 84.1\% & 0.722 & 81.4\% \\
+\bottomrule
+\end{tabular}}
+
+\vspace{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Router ($\alpha = 10\%$) & Gate & Direct: coverage (risk) & Thinking: coverage (risk) & Thinking, held-out & Thinking, reversed \\
+\midrule
+confidence & none & 24.9\% (7.4\%) & 0.0\% & 0.0\% & -- \\
+confidence & order & 25.7\% (7.2\%) & 34.6\% (7.4\%) & 35.5\% (3.9\%) & 7.4\% \\
+learned + second & none & 24.2\% (7.5\%) & 38.6\% (8.5\%) & 53.7\% (3.8\%) & 9.5\% \\
+learned + second & order & 24.3\% (7.3\%) & 48.9\% (8.1\%) & 63.0\% (4.6\%) & 8.1\% \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+AUROC: confidence as a predictor of error. \emph{Order} gate: kept only if a second reasoning run with
+the options reversed picks the same option (the direct-answer column uses the float32 reversed run, as in
+Appendix~\ref{app:order}). \emph{Thinking, reversed}: test risk of the kept answers when the options are
+reversed. A third of the questions (32.3\%) hit the budget; their accuracy is 56.1\% with thinking and
+44.7\% without (finished: 83.7\% and 72.1\%), so the budget mostly cuts hard questions. At $\alpha =
+20\%$, thinking keeps 77.6\% at 17.6\% (learned + second), and the order gate alone already meets the
+target (81.8\% kept, 18.5\%). With thinking Qwen as MedGemma's second model, MedGemma keeps 29.7\% at
+7.0\% (22.5\% at 6.6\% with direct Qwen). Every held-out risk stayed within $\alpha$. Thinking costs
+about 2{,}800 generated tokens per question against one forward pass, and the gate doubles that.
+Code: \texttt{scripts/13\_thinking.py}, \texttt{14\_thinking.py}, \texttt{gpu/thinking.sh}.
 
 \section{Held-out test}\label{app:holdout}
 
