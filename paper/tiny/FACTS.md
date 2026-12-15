@@ -98,6 +98,20 @@ Numbers only, checked against `notes/risk_report.md`, `notes/results.json`, `not
 - Accuracy MedGemma 62.8%, Qwen 67.3%; MedGemma 84.6% of errors at conf ≥ 0.9, ECE 0.34 (Qwen 5.1%, 0.05)
 - Qwen l+s: α=10% 30.2%, 4.7% [3.7, 5.9]; α=20% 52.6%, 11.3%
 
+## Thinking mode (Qwen, vLLM, budget 4,096 tokens; cal + test unless noted)
+- Accuracy 63.2% → 74.7% (MedQA 70.0% → 89.2%); mean confidence 0.72 → 0.97; ECE 0.084 → 0.227
+- Errors at conf ≥ 0.9: 7.2% → 84.1%; AUROC (confidence vs error) 0.778 → 0.722
+- Same answer when reversed: 70.1% → 81.4%
+- α=10% test: confidence 0.0% (direct 24.9%, 7.4%); learned+second 38.6%, 8.5% (direct 24.2%, 7.5%)
+- Order gate, α=10%: confidence 34.6%, 7.4% both orders; learned+second 48.9%, 8.1% both orders
+- Held-out, α=10%: learned+second 53.7%, 3.8%; with gate 63.0%, 4.6%; all within α
+- 32.3% hit the budget (accuracy 56.1% thinking / 44.7% direct; finished 83.7% / 72.1%)
+- Median 2,824 generated tokens per question
+
+## Second prompt wording (Qwen, bf16 CPU; MedGemma pending)
+- Same answer 75.5%; accuracy 63.2% → 60.2%
+- α=10%: kept answers 7.2–8.7% risk under prompt2 (all routers, gates); α=20% gated 20.3–21.0%
+
 ## 4-bit vs bf16 (180 pilot questions)
 - MedGemma 60.6 → 61.7%, same answer 88.9%, flips 7/9, p = 0.80, ECE 0.35 / 0.35
 - Qwen 66.1 → 71.1%, same answer 82.2%, flips 6/15, p = 0.08, ECE 0.13 / 0.09

@@ -44,6 +44,11 @@ Main findings:
    test risk exceeded α at most once, and the certificate kept something in 100/100 (MedGemma) and
    99/100 (Qwen). It also held at α = 10% when certified on two datasets and used on the third, but not
    at α = 20% from US to Indian exam questions.
+8. **Reasoning buys accuracy, not self-knowledge.** With thinking on, Qwen's accuracy rises from 63.2%
+   to 74.7%, but 84% of its errors now come with ≥ 90% confidence (7% without), and its own confidence
+   certifies nothing at α = 10%. The learned router still certifies and keeps more (38.6% at 8.5%
+   risk, against 24.2%), and requiring a second reasoning run on reversed options to agree keeps 48.9%
+   at 8.1% in both orders (63.0% at 4.6% on the held-out questions).
 
 ## 1. Question
 
@@ -312,7 +317,32 @@ The gate makes MedGemma's guarantee hold in both orders for 3 points of coverage
   with the gate; without it 4.5% original but 11.9% reversed. At α = 20%: 42.4% at 9.5% in both, against
   20.2% reversed without it.
 - **Prompt wording:** a first second-prompt run was unusable (the prompt did not make the models answer
-  with a letter: letter mass 0.000); see `scripts/03_score.py`, which now refuses such runs.
+  with a letter: letter mass 0.000); see `scripts/03_score.py`, which now refuses such runs. With the
+  fixed prompt (Qwen, bf16 on CPU), 75.5% of answers stay the same and accuracy goes from 63.2% to
+  60.2%; at α = 10% the kept answers stay within α under the new wording for every router and gate
+  (7.2–8.7%), but at α = 20% the gated ones reach 20.3–21.0% (CIs include 20%): the order gate does not
+  protect against a change of wording. MedGemma's second-prompt run is pending (Kaggle).
+
+### 4.12 Thinking mode (`notes/thinking.md`)
+
+Qwen reasons first (vLLM on one H100, temperature 0.6, top-p 0.95, top-k 20, budget 4,096 tokens),
+then its option probabilities are read right after `</think>`, as in the direct runs (letter mass
+0.98–0.99). Same splits, routers and certificate.
+
+| Qwen3.5-4B (cal + test) | accuracy | mean confidence | ECE | errors at conf. ≥ 0.9 | AUROC | same answer, reversed |
+|---|---|---|---|---|---|---|
+| direct | 63.2% | 0.72 | 0.084 | 7.2% | 0.778 | 70.1% |
+| thinking | 74.7% | 0.97 | 0.227 | 84.1% | 0.722 | 81.4% |
+
+- **Certified at α = 10% (test):** own confidence keeps nothing (direct: 24.9% at 7.4%); learned 37.2%
+  at 8.1%; learned + second 38.6% at 8.5% (direct 24.2% at 7.5%).
+- **Order gate** (a second reasoning run with the options reversed must agree): confidence 34.6% at
+  7.4% in both orders; learned + second 48.9% at 8.1% in both orders. Held-out: 35.5% at 3.9% and 63.0%
+  at 4.6%. Every held-out risk stayed within α.
+- **Budget:** 32.3% of questions hit 4,096 tokens; they are the hard ones (56.1% accuracy with thinking,
+  44.7% without; finished: 83.7% and 72.1%).
+- **MedGemma with thinking Qwen as its second model:** 29.7% at 7.0% (direct Qwen: 22.5% at 6.6%).
+- **Cost:** median 2,824 generated tokens per question against a single forward pass; the gate doubles it.
 
 ## 5. Limitations
 
@@ -326,6 +356,8 @@ The gate makes MedGemma's guarantee hold in both orders for 3 points of coverage
 - **One presentation.** Without the order gate a certificate holds only for the option order it was
   certified on (MedGemma's does not survive reversal); with the gate it holds for both tested orders, but
   other permutations were not tested.
+- **Thinking budget.** With thinking on, a third of Qwen's reasoning hit the 4,096-token budget and was
+  cut; a larger budget might raise accuracy further but costs more.
 - **Only two small models and no large model.** The other side of routing, what escalation costs and
   how often a large model fixes the error, is not measured here.
 - **Task tags are rule-based.** Against 149 hand labels (by a non-clinician, from the question wording,
