@@ -228,7 +228,7 @@ thinking), and also requiring a second run on reversed options to agree, 48.9\% 
 
 Exam questions are not patients, and the guarantee covers new questions like these, in one option
 order (with the order check, three tested orders; a second prompt wording held at $\alpha = 10\%$). The benchmarks are public and may be in the training data (without the question, the models are
-about 5 points above simple answer patterns on MedQA; Appendix~\ref{app:order}). Two small models only, with no large model to escalate to; task tags come from keyword rules ($\kappa = 0.48$ against hand labels). Three rules follow: prefer the calibrated model, not the domain-tuned one; when confidence is not
+about 5 points above simple answer patterns on MedQA; Appendix~\ref{app:order}). Two small models only, with no large model to escalate to; task tags come from keyword rules ($\kappa = 0.41$ against a doctor's labels). Three rules follow: prefer the calibrated model, not the domain-tuned one; when confidence is not
 calibrated (as after reasoning), a second model's agreement can stand in; and check answers across
 option orders and re-certify for every new population, reporting risk by question type.
 
@@ -254,10 +254,13 @@ bias, sensitivity, incidence, \ldots), diagnosis, management, mechanism (specifi
 ``most likely cause''), pharmacology, risk \& complications, anatomy \& localisation, then broad
 diagnosis and mechanism keywords. Questions matching no rule are \emph{recall} (49\% of MedQA and
 MedMCQA questions; mostly short MedMCQA fact questions); all PubMedQA questions are \emph{research}.
-Against 149 hand labels of a random sample (made from the question wording by a non-clinician, with the
-rule tags hidden) the rules agree on 60.4\% (Cohen's $\kappa = 0.48$): reliable for diagnosis (92\% of
-hand-labelled diagnosis questions found), weak for risk \& complications and statistics, and too ready to
-fall back to \emph{recall}. No finding depends on the tags: removing them from the learned routers
+Two people labelled a random sample of 150 questions from the wording, with the rule tags hidden: a
+doctor, and a non-clinician (149 labelled). The rules agree with the doctor on 50.7\% (Cohen's $\kappa =
+0.41$) and with the non-clinician on 60.4\% ($\kappa = 0.48$); the two people agree with each other on
+only 51.7\% ($\kappa = 0.43$), so one task per question is itself ambiguous. Against the doctor, the
+rules are precise for management and diagnosis (90\% and 84\% of the questions they tag so are labelled
+the same) but miss many (31\% and 62\% found), and fall back to \emph{recall} too often (75 questions
+vs the doctor's 31). No finding depends on the tags: removing them from the learned routers
 changes certified coverage by at most 2 points (MedGemma, learned + second, $\alpha = 10\%$: 22.5\% $\to$
 20.4\%, within the spread over router retrains).
 

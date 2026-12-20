@@ -117,8 +117,10 @@ Numbers only, checked against `notes/risk_report.md`, `notes/results.json`, `not
 - MedGemma 60.6 → 61.7%, same answer 88.9%, flips 7/9, p = 0.80, ECE 0.35 / 0.35
 - Qwen 66.1 → 71.1%, same answer 82.2%, flips 6/15, p = 0.08, ECE 0.13 / 0.09
 
-## Task tags vs hand labels (149 questions, non-clinician, from wording, rule tags hidden)
-- Agreement 60.4%, Cohen's κ = 0.48 (moderate)
+## Task tags vs hand labels (150 random questions, from wording, rule tags hidden)
+- Doctor (150): agreement 50.7%, κ = 0.41; rules precise for management 90% / diagnosis 84%, recall 31% / 62%; "recall" 75 vs 31
+- Doctor vs non-clinician: 51.7%, κ = 0.43 (one task per question is ambiguous)
+- Non-clinician (149): agreement 60.4%, Cohen's κ = 0.48 (moderate)
 - Diagnosis: rules find 92% of hand-labelled diagnosis questions; risk & complications and statistics weak
 - Rules over-use "recall" (74 vs 56)
 - Without tag features: MedGemma l+s α=10% 22.5% → 20.4%; others move < 1 pt (no finding depends on tags)

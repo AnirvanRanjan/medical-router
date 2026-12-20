@@ -364,10 +364,12 @@ then its option probabilities are read right after `</think>`, as in the direct 
   cut; a larger budget might raise accuracy further but costs more.
 - **Only two small models and no large model.** The other side of routing, what escalation costs and
   how often a large model fixes the error, is not measured here.
-- **Task tags are rule-based.** Against 149 hand labels (by a non-clinician, from the question wording,
-  rule tags hidden) the rules agree on 60.4%, Cohen's κ = 0.48 (moderate): reliable for diagnosis, weak
-  for risk & complications and statistics, and too ready to fall back to "recall"
-  (`notes/tag_agreement.md`). No finding depends on them: removing the tag features changes certified
+- **Task tags are rule-based.** Two people labelled 150 random questions from the wording, rule tags
+  hidden. The rules agree with a doctor on 50.7% (Cohen's κ = 0.41) and with a non-clinician on 60.4%
+  (κ = 0.48); the two people agree with each other on only 51.7% (κ = 0.43), so one task per question is
+  itself ambiguous. Against the doctor the rules are precise for management and diagnosis (90% and 84%)
+  but miss many (recall 31% and 62%), and over-use "recall" (75 vs 31) (`notes/tag_agreement_doctor.md`,
+  `notes/tag_agreement.md`). No finding depends on them: removing the tag features changes certified
   coverage by at most 2 points (MedGemma 22.5% → 20.4% at α = 10%, within the router-retrain spread).
 
 ## 6. Next steps
